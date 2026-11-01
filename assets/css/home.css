@@ -12,8 +12,9 @@
 .channel-note { position: absolute; right: 8px; top: -20px; color: var(--accent); font: 27px var(--serif-display); transform: rotate(-4deg); }
 .channel-note > span { display: inline-block; }
 /* The media window stays dark in both themes, so its focus color stays light */
-/* An upright frame keeps the one pixel edge and video free from rotated resampling */
+/* A soft shadow gives the tilted window depth without a second hard edge */
 .media-window { --focus-accent: #a9b9ff; margin: 0; border: 1px solid #4a5878; border-radius: 8px; overflow: hidden; background: #171c2a; color: #e9edf8; box-shadow: 0 16px 36px #0003; }
+.dance-window { transform: rotate(2deg); }
 .media-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 12px; font: 11px var(--mono); color: #ccd5ec; background: #20283b; border-bottom: 1px solid #3e4b69; }
 .live-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; background: #a7b6ff; border-radius: 50%; }
 .media-window video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1b2030; }
