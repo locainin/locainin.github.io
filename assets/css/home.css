@@ -9,16 +9,17 @@
 .intro-links a:hover { color: var(--pink); }
 .intro-links .mobile-project-jump { display: none; }
 .off-clock { position: relative; padding-top: 24px; }
-.channel-note { position: absolute; right: 8px; top: -20px; color: var(--accent); font: 27px var(--serif); transform: rotate(-4deg); }
+.channel-note { position: absolute; right: 8px; top: -20px; color: var(--accent); font: 27px var(--serif-display); transform: rotate(-4deg); }
 .channel-note > span { display: inline-block; }
 /* The media window stays dark in both themes, so its focus color stays light */
-.media-window { --focus-accent: #a9b9ff; margin: 0; border: 1px solid #68799f; border-radius: 6px; overflow: hidden; background: #171c2a; color: #e9edf8; box-shadow: 9px 12px 0 #a7b6ff10; }
-.dance-window { transform: rotate(2deg); }
-.media-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 12px; font: 10px var(--mono); color: #ccd5ec; background: #25304a; border-bottom: 1px solid #68799f; }
+/* An upright frame keeps the one pixel edge and video free from rotated resampling */
+.media-window { --focus-accent: #a9b9ff; margin: 0; border: 1px solid #4a5878; border-radius: 8px; overflow: hidden; background: #171c2a; color: #e9edf8; box-shadow: 0 16px 36px #0003; }
+.media-titlebar { display: flex; align-items: center; justify-content: space-between; padding: 12px; font: 11px var(--mono); color: #ccd5ec; background: #20283b; border-bottom: 1px solid #3e4b69; }
 .live-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; background: #a7b6ff; border-radius: 50%; }
 .media-window video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #1b2030; }
 /* Padding leaves room for the loop button's focus outline */
 .media-window figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 45px; padding: 6px 12px; font: var(--font-xs)/1.7 var(--mono); }
+.media-window figcaption > span { min-width: 0; }
 [data-loop-toggle] { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; border: 0; padding: 0 3px; background: transparent; font: var(--font-xs) var(--mono); text-decoration: underline; text-underline-offset: 4px; }
 [data-loop-toggle]:hover { opacity: .7; }
 .channel-sticker { position: absolute; right: 20px; bottom: -36px; transform: rotate(-6deg); padding: 9px 13px; color: #1c2340; background: #b8c7ff; font: 600 9px var(--mono); letter-spacing: .5px; border: 1px solid #293250; }
@@ -29,8 +30,10 @@
 .notebook ::selection { background: var(--paper-accent); color: var(--paper); }
 .notebook-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 85px; }
 .notebook .section-index { color: var(--paper-muted); }
-.notes-heading h2 { margin-top: 15px; font: 48px/1.05 var(--serif); letter-spacing: -1.5px; }
-.notes-heading h2 > span { display: block; margin-top: 4px; font-size: 32px; font-style: italic; }
+/* The display face has one weight and no italic, so headings use its real outlines */
+.notes-heading h2, .note-copy h3, .channel-note { font-synthesis: none; }
+.notes-heading h2 { margin-top: 15px; font: 48px/1.05 var(--serif-display); letter-spacing: -1.5px; }
+.notes-heading h2 > span { display: block; margin-top: 4px; font-family: var(--serif); font-size: 32px; font-style: italic; }
 .notebook-intro { color: var(--paper-muted); margin-top: 18px; font-size: var(--font-sm); line-height: 1.8; }
 .sky-window { width: min(245px, 100%); margin-top: 27px; transform: rotate(-3deg); border: 5px solid #faf9f6; background: #faf9f6; box-shadow: 0 3px 10px #2222; }
 .sky-window video { display: block; width: 100%; height: auto; aspect-ratio: 400 / 224; object-fit: cover; }
@@ -43,7 +46,7 @@
 .note-kind { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; font: var(--font-xs)/1.8 var(--mono); color: var(--paper-accent); text-transform: uppercase; letter-spacing: .5px; }
 .note-kind span { color: var(--paper-muted); }
 /* Peer article previews share one scale rather than enlarging the first entry */
-.note-copy h3 { font: 2rem/1.12 var(--serif); letter-spacing: -.7px; margin-top: 9px; transition: color 180ms, transform 180ms; }
+.note-copy h3 { font: 2rem/1.12 var(--serif-display); letter-spacing: -.7px; margin-top: 9px; transition: color 180ms, transform 180ms; }
 .note-excerpt { margin-top: 10px; font-size: var(--font-sm); line-height: 1.7; color: var(--paper-muted); }
 .note-arrow { font-size: 23px; align-self: center; transition: transform 180ms; }
 .note-link:hover h3 { color: var(--paper-accent); }
@@ -52,7 +55,6 @@
 @media (max-width: 1000px) {
   .hero-layout { gap: 30px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .notebook-layout { gap: 45px; }
-  .media-window figcaption > span { max-width: 120px; }
 }
 @media (max-width: 800px) {
   .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 38px; }
@@ -71,7 +73,6 @@
   .intro-links a { gap: 12px; }
   .intro-kicker { gap: 8px; }
   .off-clock { width: min(400px, 92%); }
-  .media-window figcaption > span { max-width: none; }
   .notebook { padding-block: 32px 36px; margin-bottom: 36px; }
   .notebook-layout { grid-template-columns: minmax(0, 1fr); gap: 29px; }
   .sky-window { width: min(200px, 100%); margin-top: 22px; }

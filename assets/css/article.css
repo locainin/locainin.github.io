@@ -38,12 +38,15 @@
 .article-header .eyebrow { color: var(--accent); letter-spacing: 1.1px; }
 
 /* The headline and deck establish a quieter editorial hierarchy */
-.article-header h1 {
-  font-family: var(--serif);
-  font-size: clamp(2.625rem, 6vw, 3.875rem);
+.article-header h1, .article-body h2, .article-body h3, .article-next strong {
+  font-family: var(--serif-display);
   font-weight: 400;
+  font-synthesis: none;
+}
+.article-header h1 {
+  font-size: clamp(2.625rem, 6vw, 3.875rem);
   line-height: 1.06;
-  letter-spacing: -1.8px;
+  letter-spacing: -.02em;
   margin: 19px 0 19px;
 }
 .article-deck {
@@ -67,14 +70,12 @@
 .article-body > p { margin-block: 0 1.35em; }
 .article-body > p:first-of-type { font-size: 1.25rem; line-height: 1.78; }
 .article-body h2 {
-  font-family: var(--serif);
   font-size: 31px;
-  font-weight: 400;
   line-height: 1.24;
   letter-spacing: -.45px;
   margin: 48px 0 17px;
 }
-.article-body h3 { margin: 35px 0 12px; font: 600 21px/1.4 var(--sans); }
+.article-body h3 { margin: 35px 0 12px; font-size: 21px; line-height: 1.4; }
 .article-body ul, .article-body ol { margin: 0 0 1.35em; padding-left: 1.35em; }
 .article-body li + li { margin-top: .45em; }
 .article-body figure { margin: 32px 0; }
@@ -110,9 +111,7 @@
 }
 .article-next .eyebrow { display: block; margin-bottom: 11px; }
 .article-next strong {
-  font-family: var(--serif);
   font-size: 24px;
-  font-weight: 400;
   line-height: 1.4;
   transition: color 160ms ease;
 }
@@ -123,7 +122,7 @@
   .reading-shell { width: calc(100% - 40px); }
   .article-header { padding-top: 24px; }
   .back-link { margin-bottom: 26px; }
-  .article-header h1 { font-size: clamp(2.625rem, 10vw, 3rem); letter-spacing: -1.1px; }
+  .article-header h1 { font-size: clamp(2.625rem, 10vw, 3rem); }
   .article-body { padding-block: 30px 44px; font-size: var(--font-lg); line-height: 1.8; }
   .article-body > p:first-of-type { font-size: var(--font-reading); }
   .article-body h2 { font-size: 27px; margin-top: 39px; }

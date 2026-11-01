@@ -2,6 +2,7 @@
 @font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../fonts/archivo-latin.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/plex-mono-regular.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/plex-mono-semibold.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Serif Heart'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/geist-serif-heart.woff2') format('woff2'); }
 /* Cool controls and warm notebook surfaces share one set of layout rules */
 :root {
   color-scheme: dark;
@@ -20,6 +21,7 @@
   --paper-line: #c9c7c1;
   --paper-accent: #384da2;
   --serif: Georgia, 'Times New Roman', serif;
+  --serif-display: 'Geist Serif Heart', var(--serif);
   --sans: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
   /* Shared sizes keep labels and reading text in a consistent scale */
@@ -114,3 +116,8 @@ img { display: block; max-width: 100%; height: auto; }
 .project-media-stage > :is(video, picture) { grid-area: 1 / 1; }
 /* The poster covers startup without hiding the video from the rendering engine */
 .project-media-stage > picture { position: relative; z-index: 1; }
+/* Only the preview image fades, leaving its caption and controls available */
+@media (prefers-reduced-motion: no-preference) {
+  [data-media-loop] .project-media-stage { transition: opacity 280ms ease; }
+  [data-media-loop][data-media-outside] .project-media-stage { opacity: 0; }
+}

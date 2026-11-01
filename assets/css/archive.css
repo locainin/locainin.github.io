@@ -40,8 +40,8 @@
 
 .writing-hero h1 {
   margin-top: 10px;
-  font: 600 clamp(48px, 6vw, 64px)/1.04 var(--sans);
-  letter-spacing: -2px;
+  font: 400 clamp(48px, 6vw, 64px)/1.04 var(--serif-display);
+  letter-spacing: -.02em;
 }
 
 .writing-hero .archive-deck {
@@ -112,7 +112,8 @@
   margin-bottom: 12px;
 }
 
-.writing-archive-heading h2 { margin-top: 5px; font: 500 28px/1.2 var(--sans); letter-spacing: -.6px; }
+.writing-archive-heading h2 { margin-top: 5px; font: 400 28px/1.2 var(--serif-display); letter-spacing: -.6px; }
+.writing-hero h1, .writing-archive-heading h2, .archive-article-copy h2 { font-synthesis: none; }
 .writing-archive-heading > p { max-width: 290px; color: var(--muted); font: 13px/1.6 var(--sans); }
 .archive-article { border-top: 1px solid var(--line); }
 .archive-article:last-child { border-bottom: 1px solid var(--line); }
@@ -132,7 +133,7 @@
 
 .archive-article-copy h2 {
   margin-top: 5px;
-  font: 500 clamp(26px, 3vw, 32px)/1.2 var(--sans);
+  font: 400 clamp(26px, 3vw, 32px)/1.2 var(--serif-display);
   letter-spacing: -.8px;
   transform-origin: left center;
   transition: color 160ms ease, transform 160ms ease;
@@ -212,8 +213,8 @@
 .project-source:hover { color: var(--text); }
 .project-source:hover > span { transform: translate(3px, -3px); }
 .project-archive-poster { min-width: 0; margin: 0; }
-.project-archive-poster img { width: 100%; height: auto; border: 1px solid var(--line); }
-.project-archive-poster figcaption { margin-top: 13px; color: var(--metadata); font: 12px/1.7 var(--mono); letter-spacing: .5px; }
+.project-archive-poster .project-media-stage { border: 1px solid var(--line); }
+.project-archive-feature--stego .project-archive-poster figcaption { justify-content: space-between; flex-wrap: wrap; margin-top: 13px; color: var(--metadata); font: 12px/1.7 var(--mono); letter-spacing: .5px; }
 .project-archive-more { padding-top: 40px; }
 
 .project-archive-more-heading {

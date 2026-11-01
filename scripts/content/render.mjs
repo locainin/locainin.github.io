@@ -28,8 +28,8 @@ function stackLabel(stack = []) {
 }
 
 // Both project animations share playback markup while keeping their own assets
-function renderProjectAnimation(project, rootHref, className) {
-  const { animation, video, type, poster, width, height, alt, description, caption } = project.media;
+function renderProjectAnimation(project, rootHref, className, caption = project.media.caption) {
+  const { animation, video, type, poster, width, height, alt, description } = project.media;
   const descriptionId = `${project.slug}-description`;
   return `<figure class="${className}" data-media-loop aria-label="${escapeHtml(alt)}" aria-describedby="${descriptionId}">
     <div class="project-media-stage">
@@ -194,10 +194,7 @@ function renderProjectFeature(project, index, rootHref) {
   }
 
   return `<article class="project-archive-feature project-archive-feature--stego">
-    <figure class="project-archive-poster">
-      <img src="${rootHref}${escapeHtml(project.media.poster)}" width="${project.media.width}" height="${project.media.height}" loading="lazy" decoding="async" alt="An encrypted container is hidden in small RGB channel changes, leaving the image nearly unchanged">
-      <figcaption>INPLAINSIGHT / RGB LSB ILLUSTRATION</figcaption>
-    </figure>
+    ${renderProjectAnimation(project, rootHref, 'project-archive-poster archive-project-animation', 'INPLAINSIGHT / RGB LSB ILLUSTRATION')}
     ${info}
   </article>`;
 }

@@ -31,6 +31,8 @@ export function initMedia(document, browser) {
     // Plain videos keep the loop control and pause at their current frame
     const plainVideo = Boolean(video && !projectVideo);
     const render = () => {
+      // The visual entrance follows the observer that also pauses and releases media
+      if (projectVideo) figure.toggleAttribute('data-media-outside', !inView || document.hidden);
       // Loading remains cancellable even while the poster is still covering the video
       const running = state === 'loading' || state === 'playing';
       button.textContent = plainVideo
@@ -176,6 +178,7 @@ export function initMedia(document, browser) {
       dispose() {
         active = false;
         pause();
+        figure.removeAttribute('data-media-outside');
         if (video) {
           video.removeEventListener('pause', interrupted);
           if (projectVideo) video.removeEventListener('error', failedProjectVideo);

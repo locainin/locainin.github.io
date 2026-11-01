@@ -85,6 +85,8 @@ The bundled Ripple runtime and its shared runtime helpers retain their MIT notic
 
 All fonts and assets are local. There are no analytics, remote fonts, or runtime third-party asset requests. Font licenses are included in `public/licenses/` and copied into the production build.
 
+Editorial headings use the static Heart variant of [Geist Serif 1.9.0](https://github.com/vercel/geist-font/releases/tag/v1.9.0), under the SIL Open Font License 1.1. Georgia remains the reading and italic face, Archivo handles the interface, and IBM Plex Mono handles terminal text and technical labels.
+
 ## Browser security policy
 
 Production HTML includes a Content Security Policy generated during the build. It authorizes the exact inline theme initializer by SHA-256 hash, allows the local resources needed by the site, and restricts other content sources. Development output keeps Vite hot reload available. No analytics or third-party scripts are loaded.
