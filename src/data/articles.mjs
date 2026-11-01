@@ -13,11 +13,11 @@ export const articles = [
   },
   {
     slug: 'codebreaker-2026',
-    title: 'Codebreaker 2026',
+    title: 'NSA Codebreaker 2026',
     category: 'In progress',
     excerpt: 'Article in progress.',
     deck: 'Article in progress.',
-    description: 'Coming soon: Codebreaker 2026.',
+    description: 'Coming soon: NSA Codebreaker 2026.',
     status: 'coming-soon',
     featured: true,
   },

@@ -39,7 +39,7 @@ bun run build
 
 `node_modules/`, `dist/`, local test suites, benchmarks, generated ZIPs, caches, logs, and `.env` files are excluded from the public source repository. Keep `bun.lock`, source files, `public/`, and media assets committed. The GIF fallbacks and lossless video previews are both used by the site.
 
-The current release contains only Pacing the Frontier and Codebreaker 2026, both labeled Coming soon. A fresh build removes deleted routes from the deployed output.
+The current release contains only Pacing the Frontier and NSA Codebreaker 2026, both labeled Coming soon. A fresh build removes deleted routes from the deployed output.
 
 ## Rights
 
