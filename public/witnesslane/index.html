@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Interactive browser demo of WitnessLane — explore pre-recorded C and Rust FFI concurrency and memory-safety traces.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>WitnessLane · Interactive Demo</title>
+    <script src="./theme-init.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body class="demo-mode">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <div>
+          <h1>WitnessLane</h1>
+          <p>INTERACTIVE DEMO · C &amp; RUST FFI</p>
+        </div>
+      </div>
+      <div class="actions" role="group" aria-label="Demo controls">
+        <button id="open-demo-chooser" class="demo-switcher" type="button" aria-haspopup="dialog">
+          <span class="demo-switcher-label">Example</span>
+          <span id="active-demo-name" class="demo-switcher-name">Choose…</span>
+          <span class="demo-switcher-chevron" aria-hidden="true">▾</span>
+        </button>
+        <details class="more-actions">
+          <summary>More</summary>
+          <div class="more-menu">
+            <label for="theme-select">Theme</label>
+            <select id="theme-select">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="system">System</option>
+            </select>
+            <div class="demo-menu-links">
+              <a href="https://github.com/locainin/WitnessLane" target="_blank" rel="noopener noreferrer">WitnessLane on GitHub ↗</a>
+              <a href="https://locainin.github.io/">locainin.github.io</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main>
+      <div class="overview">
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <section class="workbench" aria-label="Interactive recording workspace">
+        <div class="workbench-head">
+          <section id="run-context" aria-label="Selected demo context" hidden>
+            <p id="run-context-label"></p>
+          </section>
+          <span class="workspace-caption">EVIDENCE WORKSPACE</span>
+        </div>
+        <section id="replay-view" class="view" aria-label="Recording replay"></section>
+      </section>
+    </main>
+
+    <dialog id="demo-chooser" class="demo-chooser" aria-labelledby="demo-chooser-title" aria-describedby="demo-chooser-subtitle">
+      <div class="demo-chooser-shell">
+        <header class="demo-chooser-head">
+          <div>
+            <p class="demo-chooser-eyebrow">LIVE BROWSER DEMO · PRE-RECORDED NATIVE CAPTURES</p>
+            <h2 id="demo-chooser-title">What would you like to investigate?</h2>
+            <p id="demo-chooser-subtitle">
+              Pick a pre-recorded C + Rust FFI scenario below to explore WitnessLane’s interactive timeline,
+              thread &amp; lock graphs, automatic findings, and source-linked inspector.
+            </p>
+          </div>
+          <button id="close-demo-chooser" class="demo-chooser-close" type="button" aria-label="Close example chooser">✕</button>
+        </header>
+        <div id="demo-chooser-groups" class="demo-chooser-groups"></div>
+        <footer class="demo-chooser-foot">
+          <p>Nothing is compiled or executed on your machine. Switch scenarios anytime from the top bar.</p>
+          <button id="dismiss-demo-chooser" type="button">Explore current view</button>
+        </footer>
+      </div>
+    </dialog>
+  </body>
+</html>
