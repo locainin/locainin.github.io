@@ -1,0 +1,91 @@
+{
+  "groups": [
+    {
+      "id": "concurrency",
+      "label": "Concurrency Bugs",
+      "caption": "Cross-language data races, circular lock cycles, and invalid mutex operations"
+    },
+    {
+      "id": "memory",
+      "label": "Memory Safety Bugs",
+      "caption": "Heap lifetime violations spanning C allocation and Rust FFI access"
+    },
+    {
+      "id": "control",
+      "label": "False-Positive Control",
+      "caption": "Properly synchronized mixed C/Rust code that should pass cleanly"
+    }
+  ],
+  "scenarios": [
+    {
+      "slug": "data-race",
+      "group": "concurrency",
+      "title": "Data Race",
+      "verdictLabel": "Data race",
+      "sourcePath": "examples/data-race/cross_language_write.c",
+      "recordingFile": "demos/data-race.json",
+      "bytes": 3491048,
+      "sha256": "54e751494cfd46a6b9166078bcd4e38477bf42f978e8e18b3738a295f3d829cf"
+    },
+    {
+      "slug": "deadlock",
+      "group": "concurrency",
+      "title": "Mutex Deadlock",
+      "verdictLabel": "Mutex deadlock",
+      "sourcePath": "examples/deadlock/rust_std_three_way_ffi.rs",
+      "recordingFile": "demos/deadlock.json",
+      "bytes": 1488292,
+      "sha256": "c91344a7d4ac02265aa77b4847f61617c2c724154eda3c55438ae1692965dbef"
+    },
+    {
+      "slug": "mutex-misuse",
+      "group": "concurrency",
+      "title": "Invalid Mutex Operation",
+      "verdictLabel": "Invalid mutex operation",
+      "sourcePath": "examples/mutex-misuse/nonowner_unlock_ffi.c",
+      "recordingFile": "demos/mutex-misuse.json",
+      "bytes": 1391366,
+      "sha256": "9e7fbfa821e9dcfa6bd8c043ab9c71c50268c61770b583f49ccf41ba077d5313"
+    },
+    {
+      "slug": "use-after-free",
+      "group": "memory",
+      "title": "Use After Free",
+      "verdictLabel": "Use after free",
+      "sourcePath": "examples/use-after-free/cross_ffi_c_alloc_rust_read.rs",
+      "recordingFile": "demos/use-after-free.json",
+      "bytes": 1342988,
+      "sha256": "ce27a815978e8cc30c4bd6fda8b2e21e99f2f8f8edde507e0f8c0ee793d59284"
+    },
+    {
+      "slug": "double-free",
+      "group": "memory",
+      "title": "Double Free",
+      "verdictLabel": "Double free",
+      "sourcePath": "examples/double-free/aliased_double_free_c_ffi.c",
+      "recordingFile": "demos/double-free.json",
+      "bytes": 1341893,
+      "sha256": "830c98a51798017a1a67d2a177bfb153db6dc8377a8036766fd9002c21b1c4a7"
+    },
+    {
+      "slug": "invalid-free",
+      "group": "memory",
+      "title": "Invalid Free",
+      "verdictLabel": "Invalid free",
+      "sourcePath": "examples/invalid-free/interior_pointer_c_ffi.c",
+      "recordingFile": "demos/invalid-free.json",
+      "bytes": 1353916,
+      "sha256": "bb2e692a3fe9164b7b8bb864f2a922f7c482200d421e7136d1d7f392817aff88"
+    },
+    {
+      "slug": "clean-control",
+      "group": "control",
+      "title": "Clean Synchronized Control",
+      "verdictLabel": "0 findings",
+      "sourcePath": "examples/false-positives/ordered_race_control.c",
+      "recordingFile": "demos/clean-control.json",
+      "bytes": 3468622,
+      "sha256": "7bdd787038d6db5485480b16aff33e8d66dc6274b978126aeeb50c9610602e80"
+    }
+  ]
+}
