@@ -1,13 +1,14 @@
 import { effect, track } from 'ripple';
-import { frameAt, intro, timing } from './sequence.mjs';
+import { frameAt, intro, nextFrameDelay, timing } from './sequence.mjs';
 import { runCommand } from './commands.mjs';
-import { startSessionClock } from './clock.mjs';
+import { observeTerminal } from './clock.mjs';
 import { trainAt } from './train.mjs';
 import { asciiName } from './identity.mjs';
 import { createCommandHistory } from './history.mjs';
 
 export function TerminalIntro({ animate = false, interactive = false }: { animate?: boolean; interactive?: boolean }) @{
   const elapsed = track(0);
+  const visible = track(false);
   const mode = track(animate ? 'loop' : 'prompt');
   // Keep the prerendered introduction until the first character is ready to paint
   const frame = track(() => mode.value === 'prompt' || elapsed.value < timing.character
@@ -73,13 +74,16 @@ export function TerminalIntro({ animate = false, interactive = false }: { animat
   };
 
   if (interactive) {
+    effect(() => observeTerminal(window, terminal, (value) => { visible.value = value; }));
     effect(() => {
-      if (mode.value === 'prompt') return;
-      return startSessionClock(window, (delta) => {
-        elapsed.value += delta;
-        // A typed sl runs once while the automatic introduction keeps looping
+      if (!visible.value || mode.value === 'prompt') return;
+      const start = window.performance.now();
+      const timer = window.setTimeout(() => {
+        // Account for a busy main thread without replaying missed frames
+        elapsed.value += window.performance.now() - start;
         if (mode.value === 'train' && elapsed.value >= timing.trainEnd) showPrompt(document.activeElement === terminal);
-      });
+      }, Math.ceil(nextFrameDelay(elapsed.value)));
+      return () => window.clearTimeout(timer);
     });
     effect(() => {
       const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,7 +96,7 @@ export function TerminalIntro({ animate = false, interactive = false }: { animat
     });
   }
 
-  <div class="terminal-window" tabindex="-1" data-mode={mode.value} ref={terminal}>
+  <div class="terminal-window" tabindex="-1" data-mode={mode.value} data-onscreen={String(visible.value)} ref={terminal}>
     <div class="terminal-titlebar">
       <span class="terminal-title"><span class="window-dots" aria-hidden="true"><i /><i /><i /></span>~</span>
       <div class="terminal-action">

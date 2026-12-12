@@ -34,3 +34,16 @@ export function frameAt(elapsed) {
 export function shouldAnimateSession(browser) {
   return !browser.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+// Only the train needs a 40ms refresh. The transcript can sleep until its next change
+export function nextFrameDelay(elapsed) {
+  const time = elapsed % timing.cycle;
+  if (time < nameReady) return character - time % character;
+  if (time < aboutStart) return aboutStart - time;
+  if (time < aboutReady) return character - (time - aboutStart) % character;
+  if (time < slStart) return slStart - time;
+  if (time < slStart + intro.slCommand.length * character) return character - (time - slStart) % character;
+  if (time < trainStart) return trainStart - time;
+  if (time < trainEnd) return 40 - (time - trainStart) % 40;
+  return timing.cycle - time;
+}

@@ -1,27 +1,16 @@
-export function startSessionClock(browser, onTick) {
-  let last = browser.performance.now();
-  let scheduled = 0;
-  let active = true;
-  const step = (time) => {
-    if (!active) return;
-    // The original sl refreshes every 40ms; avoid redrawing its text on faster frames
-    if (time - last >= 40) {
-      onTick(time - last);
-      last = time;
-    }
-    if (active) scheduled = browser.requestAnimationFrame(step);
-  };
-  const visibility = () => {
-    browser.cancelAnimationFrame(scheduled);
-    if (browser.document.hidden || !active) return;
-    last = browser.performance.now();
-    scheduled = browser.requestAnimationFrame(step);
-  };
-  browser.document.addEventListener('visibilitychange', visibility);
-  visibility();
+// A visible tab can still have the whole terminal above the viewport
+export function observeTerminal(browser, terminal, update) {
+  let visible = !browser.IntersectionObserver;
+  const sync = () => update(visible && !browser.document.hidden);
+  const observer = browser.IntersectionObserver && new browser.IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    sync();
+  });
+  observer?.observe(terminal);
+  browser.document.addEventListener('visibilitychange', sync);
+  sync();
   return () => {
-    active = false;
-    browser.cancelAnimationFrame(scheduled);
-    browser.document.removeEventListener('visibilitychange', visibility);
+    observer?.disconnect();
+    browser.document.removeEventListener('visibilitychange', sync);
   };
 }
