@@ -4,7 +4,7 @@ Final assets: `inplainsight.gif`, `poster.webp`, and the original `cover.png` in
 
 `inplainsight.gif` is an 18-second, 216-frame explanation of RGB least-significant-bit embedding. It is a visual illustration, not an output file from InPlainSight. The cover art is original and the sample byte is illustrative. No downloadable media links are added to the page.
 
-The sequence packages a note, represents an encrypted container, replaces the least-significant bit of selected RGB bytes, then compares the nearly identical cover images. The example byte `A7` is displayed in least-significant-bit-first order. Eight illustrative writes change six channel values by at most one level. The selected red sample changes from 176 to 177.
+Five scenes follow a note from the original landscape to a final split view. The sample byte A7 supplies the illustrated bits. An enlarged red channel changes from 176 to 177, then the rings mark eight example positions. The poster shows the changed digit.
 
 The locations are schematic; the actual project uses passphrase- and cover-derived placement, a permutation, and textured slots first. Its length prefix, framing, cryptography, and full placement algorithm are not simulated by this animation.
 
@@ -23,7 +23,7 @@ From the project root:
 bun run render:stego
 ```
 
-Rendering needs Python 3, Pillow, Fontconfig (`fc-match`), and FFmpeg. The script discovers fonts locally and uses temporary PNG frames; only the GIF and still poster remain in this directory. The production build copies the referenced GIF and poster, while the original cover stays in the source checkout for reproducibility.
+Rendering needs Python 3, Pillow, Fontconfig (`fc-match`), and FFmpeg. The script discovers fonts locally and uses temporary PNG frames; the encoding step also creates a WebM. The production build copies the GIF, WebM and poster, while the original cover stays in the source checkout for reproducibility.
 
 ## Cover artwork
 

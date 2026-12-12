@@ -17,7 +17,7 @@ def run(*arguments):
 def main():
     scene = Illustration(ASSETS / 'cover.png')
     # A still overview remains useful when animation is stopped or motion is reduced
-    scene.frame(16).save(ASSETS / 'poster.webp', quality=90)
+    scene.frame(9.5).save(ASSETS / 'poster.webp', quality=90)
     with tempfile.TemporaryDirectory(prefix='locainin-stego-') as scratch:
         frames = Path(scratch)
         for index in range(DURATION * FPS):

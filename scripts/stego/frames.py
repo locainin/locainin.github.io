@@ -3,7 +3,7 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from model import EXAMPLE_BITS, replace_lsb, stage_at
+from model import EXAMPLE_BITS, STAGES, replace_lsb, stage_at
 
 SIZE = (960, 680)
 BACKGROUND = '#10131c'
@@ -23,7 +23,7 @@ def font(family, size):
 
 class Illustration:
     def __init__(self, source):
-        self.fonts = {size: font('monospace', size) for size in (16, 18, 20, 24, 28, 32, 38)}
+        self.fonts = {size: font('monospace', size) for size in (24, 26, 28, 32, 36, 40)}
         self.cover = ImageOps.fit(Image.open(source).convert('RGB'), (892, 490), centering=(.5, .35))
         self.points = [(160, 333), (633, 392), (392, 274), (802, 254), (267, 352), (579, 313), (454, 196), (749, 338)]
         # A warm midtone makes the enlarged color patch and its binary value legible
@@ -45,126 +45,114 @@ class Illustration:
         self.after_red = self.after.getpixel(self.points[0])[0]
         self.changed = sum(self.cover.getpixel(point) != self.after.getpixel(point) for point in self.points)
 
-    def text(self, draw, xy, value, size=18, color=WHITE):
+    def text(self, draw, xy, value, size=26, color=WHITE):
         draw.text(xy, value, font=self.fonts[size], fill=color)
 
     def panel(self, draw, bounds, fill=BACKGROUND, outline=LINE, radius=8):
         draw.rounded_rectangle(bounds, radius=radius, fill=fill, outline=outline, width=2)
 
-    def image(self, canvas, modified=False):
-        canvas.paste(self.after if modified else self.cover, BOX[:2])
-
-    def header(self, draw, index, label, headline):
-        self.text(draw, (34, 19), f'{index} / {label}', 16, BLUE)
-        self.text(draw, (34, 50), headline, 32)
-
-    def footer(self, draw, text):
-        self.text(draw, (34, 628), text, 20, MUTED)
-
-    def dim(self, canvas, amount):
-        return Image.blend(canvas, Image.new('RGB', SIZE, BACKGROUND), amount)
-
     def frame(self, seconds):
         stage, progress = stage_at(seconds)
         canvas = Image.new('RGB', SIZE, BACKGROUND)
-        self.image(canvas, stage in ('scatter', 'reveal'))
+        scene = self.after if stage in ('scatter', 'reveal') else self.cover
         if stage in ('encrypt', 'pixel'):
-            canvas = self.dim(canvas, .72 if stage == 'encrypt' else .88)
+            scene = Image.blend(scene, Image.new('RGB', scene.size, BACKGROUND), .85)
+        canvas.paste(scene, BOX[:2])
         draw = ImageDraw.Draw(canvas)
+        index = next(i for i, step in enumerate(STAGES) if step[0] == stage)
+        titles = ('A note and a cover image', 'Encrypt the note', 'Change one bit', 'Distribute the bits', 'Compare the images')
+        self.text(draw, (34, 33), titles[index], 40)
+        self.text(draw, (813, 38), f'{index+1:02} / {len(STAGES):02}', 24, PINK)
+        for i in range(len(STAGES)):
+            x = 34 + i * 180
+            draw.rounded_rectangle((x, 636, x+172, 644), 4, PINK if i <= index else LINE)
 
         if stage == 'note':
-            self.header(draw, '01', 'THE COVER', 'A secret. An ordinary image.')
-            offset = round(18 * (1 - min(1, progress * 3)))
-            self.panel(draw, (66, 398 + offset, 590, 556 + offset), '#eae7df', '#eae7df')
-            self.text(draw, (88, 417 + offset), 'note.txt', 16, '#626574')
-            self.text(draw, (88, 455 + offset), 'meet me under the moon.', 24, '#272930')
-            self.text(draw, (88, 503 + offset), 'a little something to keep.', 16, '#626574')
-            self.footer(draw, 'A message to hide. A lossless image to hide it in.')
+            # The paper slides up as the typed message appears
+            y = 414 + round(28 * max(0, 1 - progress * 4))
+            self.panel(draw, (65, y, 678, y+149), '#f6edda', '#f6edda')
+            self.text(draw, (95, y+20), 'note.txt', 24, '#645468')
+            message = 'Meet me under the moon.'
+            count = int(progress * 39)
+            self.text(draw, (95, y+72), message[:count], 36, '#282039')
+            if count < len(message):
+                x = draw.textlength(message[:count], self.fonts[36]) + 99
+                draw.line((x, y+74, x, y+111), '#905372', 3)
 
         elif stage == 'encrypt':
-            self.header(draw, '02', 'BEFORE THE PIXELS', 'Package first. Encrypt next.')
-            self.panel(draw, (64, 188, 402, 428))
-            self.text(draw, (88, 211), 'note.txt + metadata', 18, BLUE)
-            self.text(draw, (88, 274), 'meet me under', 24)
-            self.text(draw, (88, 312), 'the moon.', 24)
-            self.text(draw, (423, 282), '→', 38, PINK)
-            self.panel(draw, (480, 188, 896, 428))
-            self.text(draw, (504, 211), 'encrypted container', 18, BLUE)
-            self.text(draw, (504, 274), 'A7  3F  90  6C', 28, PINK)
-            self.text(draw, (504, 319), '11  D2  48  B0', 28, PINK)
-            self.text(draw, (504, 379), '+ salt, nonce, framing', 16, MUTED)
-            # The orbiting marker connects the two ideas without pretending to run encryption
-            draw.ellipse((430, 350 - 60 * progress, 442, 362 - 60 * progress), fill=BLUE)
-            self.text(draw, (66, 492), 'The picture gets container bits,', 24)
-            self.text(draw, (66, 532), 'not the plain-text note.', 24, PINK)
-            self.footer(draw, 'Illustration · container framing and placement are simplified')
+            self.panel(draw, (68, 226, 380, 487))
+            self.text(draw, (96, 262), 'note.txt', 32, BLUE)
+            self.text(draw, (96, 342), 'Meet me under', 28)
+            self.text(draw, (96, 391), 'the moon.', 28)
+            self.panel(draw, (550, 226, 894, 487))
+            self.text(draw, (578, 262), 'Encrypted data', 32, PINK)
+            # Example bytes appear in reading order
+            for i, byte in enumerate('A7 3F 90 6C 11 D2 48 B0'.split()):
+                if progress * 12 > i + 1:
+                    self.text(draw, (582 + (i % 4)*77, 342 + (i//4)*49), byte, 32, PINK if i == 0 else WHITE)
+            draw.line((380, 356, 549, 356), BLUE, 3)
+            x = 415 + round(102 * min(progress * 2, 1))
+            draw.arc((x-15, 326, x+15, 358), 180, 360, PINK, 6)
+            draw.rounded_rectangle((x-24, 344, x+24, 380), 5, PINK)
+            draw.ellipse((x-5, 356, x+5, 366), fill=BACKGROUND)
 
         elif stage == 'pixel':
-            self.header(draw, '03', 'ONE RGB CHANNEL', 'Keep seven bits. Replace one.')
-            point = self.points[0]
-            changed = progress >= .42
-            image = self.after if changed else self.cover
-            patch = image.crop((point[0] - 4, point[1] - 4, point[0] + 5, point[1] + 5))
-            canvas.paste(patch.resize((324, 324), Image.Resampling.NEAREST), (44, 156))
-            draw = ImageDraw.Draw(canvas)
-            # Grid lines and a border identify one enlarged source pixel
-            for line in range(10):
-                draw.line((44 + line * 36, 156, 44 + line * 36, 480), fill=LINE, width=1)
-                draw.line((44, 156 + line * 36, 368, 156 + line * 36), fill=LINE, width=1)
-            draw.rectangle((188, 300, 224, 336), outline=PINK, width=4)
-            self.text(draw, (44, 495), 'one pixel, enlarged', 16, MUTED)
-            self.text(draw, (422, 157), f'RED  {self.before_red} → {self.after_red}', 20, BLUE)
-            self.text(draw, (422, 204), 'BEFORE', 16, MUTED)
-            self.text(draw, (422, 306), 'AFTER', 16, MUTED)
-            for row, value in enumerate((self.before_red, self.after_red if changed else self.before_red)):
-                for index, bit in enumerate(f'{value:08b}'):
-                    x, y = 422 + index * 61, 238 + row * 102
-                    color = PINK if index == 7 else WHITE
-                    self.panel(draw, (x, y, x + 49, y + 51), '#171b26', PINK if index == 7 else LINE, 3)
-                    self.text(draw, (x + 14, y + 8), bit, 24, color)
-            self.text(draw, (422, 416), 'these 7 stay put', 16, MUTED)
-            draw.line((422, 407, 837, 407), fill=BLUE, width=2)
-            self.text(draw, (868, 416), 'LSB', 16, PINK)
-            self.panel(draw, (44, 540, 916, 595))
-            self.text(draw, (62, 554), 'example byte A7 / LSB-first', 16, MUTED)
-            for index, bit in enumerate(EXAMPLE_BITS):
-                self.text(draw, (581 + index * 40, 550), str(bit), 24, PINK if index == 0 else BLUE)
-            if .08 <= progress < .42:
-                travel = (progress - .08) / .34
-                x, y = 590 + 280 * travel, 516 - 204 * travel - 80 * math.sin(travel * math.pi)
-                draw.ellipse((x, y, x + 36, y + 36), fill=PINK)
-                self.text(draw, (x + 10, y + 3), '1', 20, BACKGROUND)
-            self.footer(draw, f'One selected channel: {self.before_red} → {self.after_red}. A difference of 1 / 255.')
+            self.pixel(canvas, draw, progress)
 
         elif stage == 'scatter':
-            self.header(draw, '04', 'BACK TO THE IMAGE', 'Tiny writes. Scattered locations.')
-            for index, (x, y) in enumerate(self.points):
-                if progress * 8 >= index:
-                    radius = 10 + 7 * math.sin((progress * 5 - index / 8) * math.pi) ** 2
-                    center = (BOX[0] + x, BOX[1] + y)
-                    draw.ellipse((center[0] - radius, center[1] - radius, center[0] + radius, center[1] + radius), outline=PINK, width=3)
-            self.panel(draw, (60, 524, 618, 579))
-            self.text(draw, (78, 539), 'Selected RGB bytes. Not a left-to-right scan.', 16)
-            self.footer(draw, 'Markers exaggerated for visibility · placement shown schematically')
+            # Follow one byte across the example positions
+            for i, (x, y) in enumerate(self.points):
+                elapsed = progress * 9 - i
+                if elapsed < 0:
+                    break
+                x, y = BOX[0]+x, BOX[1]+y
+                r = round(10 + 25 * max(0, 1-elapsed))
+                draw.ellipse((x-r, y-r, x+r, y+r), outline=PINK, width=4)
+            self.panel(draw, (60, 134, 540, 206))
+            self.text(draw, (81, 154), 'A7', 26, PINK)
+            for i, bit in enumerate(EXAMPLE_BITS):
+                self.text(draw, (153+i*47, 151), str(bit), 28, PINK if progress*9 >= i else MUTED)
 
         else:
-            self.header(draw, '05', 'HIDDEN IN PLAIN SIGHT', 'Different bits. Same night sky.')
-            # Both labeled halves remain visible while the comparison settles at center
-            split = round(892 * (.5 + .28 * math.sin(progress * math.pi * 2) * (1 - progress)))
-            canvas.paste(self.after, BOX[:2])
-            if split:
-                canvas.paste(self.cover.crop((0, 0, split, 490)), BOX[:2])
-            draw = ImageDraw.Draw(canvas)
+            # The moving divider compares the actual source and modified pixels
+            split = round(446 + 184 * math.sin(progress * math.tau) * (1 - progress))
+            canvas.paste(self.cover.crop((0, 0, split, 490)), BOX[:2])
             x = BOX[0] + split
-            if 0 < split < 892:
-                draw.line((x, 110, x, 600), fill=PINK, width=3)
-                draw.ellipse((x - 15, 340, x + 15, 370), fill=PINK)
-            self.panel(draw, (58, 130, 198, 172))
-            self.text(draw, (76, 140), 'cover', 18)
-            self.panel(draw, (624, 130, 900, 172))
-            self.text(draw, (642, 140), 'with hidden bits', 18, PINK)
-            self.panel(draw, (58, 518, 716, 578))
-            self.text(draw, (78, 535), 'look closer. much closer.', 24)
-            self.footer(draw, f'{self.changed} channel values changed in this example. The skyline barely notices.')
-
+            draw.line((x, 110, x, 600), fill=PINK, width=3)
+            draw.ellipse((x-13, 342, x+13, 368), fill=PINK)
+            self.panel(draw, (58, 130, 229, 189))
+            self.text(draw, (81, 143), 'Original', 26)
+            self.panel(draw, (691, 130, 901, 189))
+            self.text(draw, (712, 143), 'With note', 26, PINK)
+            self.panel(draw, (60, 507, 641, 576))
+            self.text(draw, (80, 523), f'{self.changed} channel values changed by 1', 28)
         return canvas
+
+    def pixel(self, canvas, draw, progress):
+        changed = progress >= .54
+        source = self.after if changed else self.cover
+        x, y = self.points[0]
+        patch = source.crop((x-4, y-4, x+5, y+5))
+        canvas.paste(patch.resize((324, 324), Image.Resampling.NEAREST), (56, 176))
+        for i in range(10):
+            draw.line((56+i*36, 176, 56+i*36, 500), fill=LINE)
+            draw.line((56, 176+i*36, 380, 176+i*36), fill=LINE)
+        draw.rectangle((200, 320, 236, 356), outline=PINK, width=4)
+        self.text(draw, (56, 526), 'Selected pixel', 26, MUTED)
+        self.text(draw, (426, 172), 'Red channel', 32, BLUE)
+        self.text(draw, (426, 246), f'Before   {self.before_red}', 26, MUTED)
+        self.text(draw, (426, 298), f'{self.before_red:08b}', 40)
+        self.text(draw, (426, 399), 'After', 26, MUTED)
+        if changed:
+            self.text(draw, (565, 399), str(self.after_red), 26, PINK)
+            self.text(draw, (426, 451), f'{self.after_red:08b}'[:-1], 40)
+            self.text(draw, (595, 451), '1', 40, PINK)
+        draw.line((595, 351, 619, 351), PINK, 4)
+        # The low bit travels from the sample byte to the new channel value
+        self.text(draw, (772, 289), 'A7', 32, PINK)
+        t = min(1, max(0, (progress - .15) / .39))
+        if t < 1:
+            x = round(790 - 183*t)
+            y = round(380 + 93*t*t)
+            draw.ellipse((x-26, y-26, x+26, y+26), fill=PINK)
+            draw.text((x, y), '1', font=self.fonts[32], fill=BACKGROUND, anchor='mm')
