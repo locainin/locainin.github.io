@@ -19,11 +19,13 @@ for (const project of targets) {
   const temporary = mkdtempSync(join(cache, 'animation-'));
   const encoded = join(temporary, basename(output));
   try {
-    // Preserve the final GIF pixels, palette, and millisecond timestamps
+    // Preserve the final GIF pixels, palette, and millisecond timestamps with a long GOP
     execFileSync('ffmpeg', [
       '-v', 'error', '-nostdin', '-i', input, '-an',
       '-c:v', 'libvpx-vp9', '-lossless', '1', '-pix_fmt', 'gbrp',
-      '-colorspace', 'rgb', '-color_range', 'pc', '-row-mt', '1', '-threads', '2',
+      '-colorspace', 'rgb', '-color_range', 'pc',
+      '-g', '300', '-deadline', 'best', '-cpu-used', '0', '-tile-columns', '0',
+      '-row-mt', '1', '-threads', '2',
       '-enc_time_base', '1/1000', '-fps_mode', 'passthrough', encoded,
     ], { stdio: 'inherit' });
     // Rename only after success so the previous video stays usable on failure
