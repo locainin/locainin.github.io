@@ -56,6 +56,11 @@
   --paper-line: #bfb6a6;
   --preview-shadow: 0 2px 4px #352c2008, 0 12px 26px -10px #352c202b;
 }
+/* Use half-dimension sky art when viewport width and effective DPI fit cleanly */
+@media (max-width: 850px) and (max-resolution: 1.25dppx), (max-width: 500px) and (max-resolution: 2dppx) {
+  :root { --clouds: url('../images/night-compact.webp'); }
+  [data-theme="light"] { --clouds: url('../images/morning-compact.webp'); }
+}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 28px; }
 body { margin: 0; background-color: var(--bg); color: var(--text); font-family: var(--sans); font-size: var(--font-base); overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
