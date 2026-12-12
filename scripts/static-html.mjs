@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +34,19 @@ async function compileTerminal() {
   }
 }
 
+// Vite copies the standalone demo from public without versioning its assets
+async function versionDemoAssets(directory) {
+  const page = resolve(directory, 'witnesslane/index.html');
+  if (!existsSync(page)) return;
+  let html = await readFile(page, 'utf8');
+  for (const file of ['app.js', 'styles.css', 'theme-init.js']) {
+    const bytes = await readFile(resolve(dirname(page), file));
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+    html = html.replace(`"./${file}"`, `"./${file}?v=${version}"`);
+  }
+  await writeFile(page, html);
+}
+
 export function staticHtml() {
   let routeFiles;
   let outputDirectory;
@@ -53,7 +67,9 @@ export function staticHtml() {
     },
     async closeBundle() {
       // Check the final files after every output hook has finished
-      if (wroteBundle && outputDirectory) await assertSafeOutput(outputDirectory);
+      if (!wroteBundle || !outputDirectory) return;
+      await assertSafeOutput(outputDirectory);
+      await versionDemoAssets(outputDirectory);
     },
     transformIndexHtml: {
       order: 'pre',
