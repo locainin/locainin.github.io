@@ -234,12 +234,12 @@ export function renderContentMarkers(html, { rootHref, section }) {
     : section === 'projects'
       ? 'no javascript? the projects and their source links are still here :)'
       : 'no javascript, just the article index. browse at your own pace :)';
-  html = html.replace('<!-- shared-header -->', renderSiteHeader(rootHref, section, pageNote));
-  html = html.replace('<!-- no-script-note -->', renderNoScriptNotice('no javascript? fair enough :) the video still plays with its own controls.', 'nojs-media-note'));
-  html = html.replace('<!-- homepage-writing -->', renderHomepageArticles(rootHref));
+  html = html.replace('<!-- shared-header -->', () => renderSiteHeader(rootHref, section, pageNote));
+  html = html.replace('<!-- no-script-note -->', () => renderNoScriptNotice('no javascript? fair enough :) the video still plays with its own controls.', 'nojs-media-note'));
+  html = html.replace('<!-- homepage-writing -->', () => renderHomepageArticles(rootHref));
   html = html.replace('<!-- homepage-projects -->', () => renderHomepageProjects(rootHref));
-  html = html.replace('<!-- writing-summary -->', renderArticleSummary());
-  html = html.replace('<!-- writing-archive -->', renderArticleArchive(rootHref));
+  html = html.replace('<!-- writing-summary -->', renderArticleSummary);
+  html = html.replace('<!-- writing-archive -->', () => renderArticleArchive(rootHref));
   html = html.replace('<!-- projects-archive -->', () => renderProjectArchive(rootHref));
 
   if (articleMarker) {
@@ -247,9 +247,9 @@ export function renderContentMarkers(html, { rootHref, section }) {
     if (!article || !['coming-soon', 'published'].includes(article.status)) {
       throw new Error(`Unknown article template: ${slug}`);
     }
-    html = html.replace(articleMarker[0], renderArticleDetail(article, rootHref));
-    html = html.replace('__PAGE_TITLE__', `${escapeHtml(article.title)} — locainin`);
-    html = html.replace('__PAGE_DESCRIPTION__', escapeHtml(article.description));
+    html = html.replace(articleMarker[0], () => renderArticleDetail(article, rootHref));
+    html = html.replace('__PAGE_TITLE__', () => `${escapeHtml(article.title)} — locainin`);
+    html = html.replace('__PAGE_DESCRIPTION__', () => escapeHtml(article.description));
   }
 
   return html;
