@@ -22,6 +22,12 @@ bun run preview
 
 The preview uses the same port, so stop the development server first. Opening the source HTML directly does not compile the terminal or inject its static content.
 
+## Link previews
+
+The build adds canonical, Open Graph, and X card tags using each page’s title and description. The standalone WitnessLane demo receives its tags when the build versions its assets. Check the production preview with `bun run build` and `bun run preview`.
+
+Keep the 1200 × 630 JPEGs in `public/share/`. To give a new article its own card, add `articles/<slug>.jpg` and its image description in `scripts/content/sharing.mjs`. Otherwise the article uses the archive image.
+
 ## Deployment
 
 The public site is https://locainin.github.io/ and its source lives in https://github.com/locainin/locainin.github.io.

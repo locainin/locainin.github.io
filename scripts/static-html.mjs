@@ -8,6 +8,7 @@ import { prerender } from 'ripple/server';
 import { articles } from '../src/data/articles.mjs';
 import { projects } from '../src/data/projects.mjs';
 import { assertSafeOutput } from './content/artifact.mjs';
+import { addSharing } from './content/sharing.mjs';
 import { renderContentMarkers } from './content/render.mjs';
 import { assertNoGeneratedMarkers, validateContent } from './content/validate.mjs';
 
@@ -44,7 +45,7 @@ async function versionDemoAssets(directory) {
     const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
     html = html.replace(`"./${file}"`, `"./${file}?v=${version}"`);
   }
-  await writeFile(page, html);
+  await writeFile(page, addSharing(html, '/witnesslane/'));
 }
 
 export function staticHtml() {
@@ -75,8 +76,9 @@ export function staticHtml() {
       order: 'pre',
       async handler(html, context) {
         // Directory-relative links keep each generated page below any repository prefix
-        const section = relative(siteRoot, context.filename).split(sep)[0].replace('.html', '');
-        html = renderContentMarkers(html, { rootHref: relativeSiteRoot(context.filename), section: section === 'index' ? 'home' : section });
+        const route = '/' + relative(siteRoot, context.filename).split(sep).join('/').replace(/index\.html$/, '');
+        const section = route.split('/')[1] || 'home';
+        html = renderContentMarkers(html, { rootHref: relativeSiteRoot(context.filename), section });
         // Keep the inline bytes consistent with HTML's newline normalization
         const themeSource = (await readFile(theme, 'utf8')).replace(/\r\n?/g, '\n');
         // Inline the shared theme script so saved preferences apply before painting
@@ -99,7 +101,7 @@ export function staticHtml() {
         }
         // A leftover marker would otherwise publish incomplete page content
         assertNoGeneratedMarkers(html);
-        return html;
+        return context.server ? html : addSharing(html, route);
       },
     },
   };
