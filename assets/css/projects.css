@@ -42,8 +42,8 @@ body {
 .spark:nth-child(12) { left: 96%; top: 31%; --phase: -0.2s; }
 .spark:nth-child(even) { width: 1px; height: 1px; }
 @media (prefers-reduced-motion: no-preference) {
-  .spark.is-visible { animation: glimmer 5.7s ease-in-out var(--phase) infinite; }
-  .spark:nth-child(3n) { animation-duration: 6.4s; }
+  .head-stars.is-visible .spark { animation: glimmer 5.7s ease-in-out var(--phase) infinite; }
+  .head-stars.is-visible .spark:nth-child(3n) { animation-duration: 6.4s; }
   @keyframes glimmer {
     0%, 48%, 100% { opacity: .06; }
     23% { opacity: .9; }
