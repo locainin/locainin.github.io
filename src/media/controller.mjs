@@ -7,7 +7,12 @@ export function initMedia(document, browser) {
       for (const entry of entries) players.get(entry.target)?.visibility(entry.isIntersecting);
     }) : null;
 
-  for (const figure of document.querySelectorAll('[data-media-loop]')) {
+  // Measure every stage before changing controls or media sources
+  const stages = Array.from(document.querySelectorAll('[data-media-loop]'), figure => {
+    const stage = figure.querySelector('.project-media-stage, video:not([data-project-video]), svg') ?? figure;
+    return { figure, stage, rect: observer && stage.getBoundingClientRect() };
+  });
+  for (const { figure, stage, rect } of stages) {
     const video = figure.querySelector('video');
     const picture = figure.querySelector('picture');
     const image = figure.querySelector('img');
@@ -16,15 +21,15 @@ export function initMedia(document, browser) {
     // The GIF stays available as the fallback when a browser cannot play VP9
     const gif = image ? { animation: image.getAttribute('src'), poster: sources[0]?.getAttribute('srcset') } : null;
     const projectVideo = Boolean(video?.hasAttribute('data-project-video') && image);
-    const videoSource = projectVideo ? video.getAttribute('src') : null;
-    const canPlayProjectVideo = Boolean(projectVideo && videoSource && typeof video.canPlayType === 'function'
+    const videoSource = video?.getAttribute('src');
+    let resumeTime = 0;
+    let optimized = Boolean(projectVideo && videoSource && typeof video.canPlayType === 'function'
       && video.canPlayType(video.getAttribute('data-video-type') ?? ''));
-    const rect = observer ? figure.getBoundingClientRect() : null;
     let inView = !rect || (rect.bottom > 0 && rect.top < browser.innerHeight && rect.right > 0 && rect.left < browser.innerWidth);
     let requested = !preference.matches;
     let active = true;
-    let optimized = canPlayProjectVideo;
-    let state = 'stopped';
+    // A pending play request can be stopped just like a playing video
+    let running = false;
     let firstFrameCallback = null;
     let playbackGeneration = 0;
 
@@ -33,11 +38,12 @@ export function initMedia(document, browser) {
     const render = () => {
       // The visual entrance follows the observer that also pauses and releases media
       if (projectVideo) figure.toggleAttribute('data-media-outside', !inView || document.hidden);
-      // Loading remains cancellable even while the poster is still covering the video
-      const running = state === 'loading' || state === 'playing';
-      button.textContent = plainVideo
+      // Inline diagrams use CSS and have no video or image source to swap
+      if (!video && !image) figure.toggleAttribute('data-playing', running);
+      const label = plainVideo
         ? (running ? 'Pause loop' : 'Play loop')
         : (running ? 'Stop animation' : 'Play animation');
+      if (button.textContent !== label) button.textContent = label;
     };
     const showPoster = () => {
       if (picture) picture.hidden = false;
@@ -51,21 +57,25 @@ export function initMedia(document, browser) {
         firstFrameCallback = null;
       }
     };
-    const releaseProjectVideo = () => {
-      video.hidden = true;
+    const releaseVideo = () => {
+      if (projectVideo) video.hidden = true;
       video.pause();
       if (video.hasAttribute('src')) {
+        if (plainVideo) resumeTime = video.currentTime;
         video.removeAttribute('src');
         video.load();
       }
     };
     const pause = () => {
       invalidatePlayback();
-      state = 'stopped';
-      if (plainVideo) video.pause();
-      else {
+      running = false;
+      if (plainVideo) {
+        // A manual pause holds the frame. Out of sight, keep only the timestamp
+        if (!inView || document.hidden) releaseVideo();
+        else video.pause();
+      } else {
         // Removing the source releases the preview while its still poster is visible
-        if (projectVideo) releaseProjectVideo();
+        if (projectVideo) releaseVideo();
         showPoster();
       }
       render();
@@ -76,33 +86,30 @@ export function initMedia(document, browser) {
         return;
       }
       // Repeated observer notifications share the current startup or playback
-      if (state === 'loading' || state === 'playing') return;
+      if (running) return;
+      running = true;
+      render();
       if (!plainVideo && !optimized) {
-        image.setAttribute('src', gif.animation);
-        state = 'playing';
-        render();
+        if (image) image.setAttribute('src', gif.animation);
         return;
       }
 
       const generation = ++playbackGeneration;
-      state = 'loading';
-      render();
+      if (videoSource && !video.hasAttribute('src')) {
+        video.setAttribute('src', videoSource);
+        video.load();
+        if (resumeTime) video.currentTime = resumeTime;
+      }
       if (optimized) {
         // The grid keeps the poster above a renderable video during startup
         showPoster();
         video.hidden = false;
-        if (!video.hasAttribute('src')) {
-          video.setAttribute('src', videoSource);
-          video.load();
-        }
         if (typeof video.requestVideoFrameCallback === 'function'
             && typeof video.cancelVideoFrameCallback === 'function') {
           firstFrameCallback = video.requestVideoFrameCallback(() => {
-            if (generation !== playbackGeneration || state !== 'loading') return;
+            if (generation !== playbackGeneration) return;
             firstFrameCallback = null;
             picture.hidden = true;
-            state = 'playing';
-            render();
           });
         }
       }
@@ -111,21 +118,14 @@ export function initMedia(document, browser) {
         await video.play();
         if (generation !== playbackGeneration) return;
         // Older browsers hand off after playback starts instead of a frame callback
-        if (!optimized || firstFrameCallback === null) {
-          if (optimized) picture.hidden = true;
-          state = 'playing';
-          render();
-        }
+        if (optimized && firstFrameCallback === null) picture.hidden = true;
       } catch {
         if (generation !== playbackGeneration) return;
         pause();
-        // A blocked request remains retryable rather than acting like a manual stop
-        state = 'blocked';
-        render();
       }
     };
     const toggle = () => {
-      requested = state !== 'loading' && state !== 'playing';
+      requested = !running;
       void sync();
     };
     const failedImage = () => {
@@ -142,17 +142,15 @@ export function initMedia(document, browser) {
     const interrupted = () => {
       // Native playback can pause independently when the browser interrupts media
       // Ignore queued pause events from a source that has already been restarted
-      if (!video.paused || (state !== 'loading' && state !== 'playing')) return;
+      if (!video.paused || !running) return;
       pause();
-      state = 'blocked';
-      render();
     };
 
     if (video) {
       video.addEventListener('pause', interrupted);
       if (projectVideo) {
         video.hidden = true;
-        if (!optimized) releaseProjectVideo();
+        if (!optimized) releaseVideo();
         video.addEventListener('error', failedProjectVideo);
       }
     }
@@ -166,12 +164,15 @@ export function initMedia(document, browser) {
     button.hidden = false;
     // Keep native playback available until the custom control has been installed
     if (plainVideo) video.controls = false;
-    render();
     void sync();
 
-    players.set(figure, {
+    players.set(stage, {
       sync,
-      visibility(visible) { inView = visible; void sync(); },
+      visibility(visible) {
+        if (visible === inView) return;
+        inView = visible;
+        void sync();
+      },
       preferenceChanged() {
         if (preference.matches) { requested = false; void sync(); }
       },
@@ -187,12 +188,13 @@ export function initMedia(document, browser) {
         button.removeEventListener('click', toggle);
         // Native controls remain usable if the custom player is removed
         if (plainVideo) {
+          if (videoSource && !video.hasAttribute('src')) video.setAttribute('src', videoSource);
           video.controls = true;
-          button.hidden = true;
         }
+        if (!image) button.hidden = true;
       },
     });
-    observer?.observe(figure);
+    observer?.observe(stage);
   }
 
   // Shared page listeners preserve each player's independent manual pause state
