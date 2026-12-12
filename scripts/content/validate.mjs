@@ -19,30 +19,31 @@ function checkSlugs(records, label) {
 
 async function checkArticles(root, routeFiles, articles) {
   checkSlugs(articles, 'article');
-  const expected = new Map(articles.map((article) => [`articles/${article.slug}/index.html`, article]));
-  const routes = new Map();
+  const routes = new Set();
 
   // Compare against Vite's actual HTML inputs so unlisted pages cannot slip through
   for (const file of routeFiles) {
     const name = relative(root, resolve(root, file)).split(sep).join('/');
     if (name.startsWith('articles/') && name.endsWith('.html') && name !== 'articles/index.html') {
-      if (!expected.has(name)) throw new Error(`Article route ${name} has no matching record`);
-      routes.set(name, file);
+      routes.add(name);
     }
   }
 
-  for (const [name, article] of expected) {
-    if (!routes.has(name)) throw new Error(`Missing article route for ${article.slug}: ${name}`);
+  // Each record claims one route, leaving only unlisted pages
+  for (const article of articles) {
+    const name = `articles/${article.slug}/index.html`;
+    if (!routes.delete(name)) throw new Error(`Missing article route for ${article.slug}: ${name}`);
     if (!['coming-soon', 'published'].includes(article.status)) {
       throw new Error(`Invalid article status for ${article.slug}: ${article.status}`);
     }
     // Each route must render exactly the record that owns its URL
-    const html = await readFile(resolve(root, routes.get(name)), 'utf8');
+    const html = await readFile(resolve(root, name), 'utf8');
     const markers = [...html.matchAll(/<!--\s*article-detail\b[\s\S]*?-->/g)];
     if (markers.length !== 1 || markers[0][0] !== `<!-- article-detail:${article.slug} -->`) {
       throw new Error(`Article marker must match the route for ${article.slug}`);
     }
   }
+  if (routes.size) throw new Error(`Article route ${routes.values().next().value} has no matching record`);
 }
 
 async function checkMedia(root, project) {

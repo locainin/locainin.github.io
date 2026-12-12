@@ -7,15 +7,13 @@ import { staticHtml } from './scripts/static-html.mjs';
 
 const root = new URL('./', import.meta.url);
 
-function discoverRouteEntries(directory) {
-  return readdirSync(directory, { withFileTypes: true }).sort((left, right) => left.name.localeCompare(right.name)).flatMap((entry) => {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) return discoverRouteEntries(path);
-    return entry.isFile() && entry.name.endsWith('.html') ? [path] : [];
-  });
-}
-
-const routes = ['articles', 'projects'].flatMap((directory) => discoverRouteEntries(fileURLToPath(new URL(`${directory}/`, root))));
+// Include nested article pages while keeping the input order stable
+const routes = ['articles', 'projects'].flatMap(directory =>
+  readdirSync(new URL(directory, root), { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.html'))
+    .map(entry => resolve(entry.parentPath, entry.name))
+    .sort()
+);
 
 export default defineConfig({
   // Relative assets support account sites and repositories with any name

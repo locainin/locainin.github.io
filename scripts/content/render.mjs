@@ -74,9 +74,9 @@ function renderSiteHeader(rootHref, section, noScriptMessage) {
   </header>${section === 'home' ? '' : renderNoScriptNotice(noScriptMessage, 'shell nojs-page-note')}`;
 }
 
-// A forthcoming entry can have a title and status without a synopsis
-function excerpt(article, className) {
-  return article.excerpt ? `<p class="${className}">${escapeHtml(article.excerpt)}</p>` : '';
+// Missing article fields leave no empty paragraphs in the layout
+function paragraph(className, text) {
+  return text ? `<p class="${className}">${escapeHtml(text)}</p>` : '';
 }
 
 function renderHomepageArticles(rootHref) {
@@ -87,7 +87,7 @@ function renderHomepageArticles(rootHref) {
       return `<article class="note">
         <a class="note-link" href="${articleUrl(article, rootHref)}">
           <span class="note-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
-          <div class="note-copy"><p class="note-kind">${escapeHtml(detail)}${time}</p><h3>${escapeHtml(article.title)}</h3>${excerpt(article, 'note-excerpt')}</div>
+          <div class="note-copy"><p class="note-kind">${escapeHtml(detail)}${time}</p><h3>${escapeHtml(article.title)}</h3>${paragraph('note-excerpt', article.excerpt)}</div>
           <span class="note-arrow" aria-hidden="true">↗</span>
         </a>
       </article>`;
@@ -169,21 +169,19 @@ function articleArt(article, rootHref) {
     : '';
 }
 
-function articleTopic(article, className) {
-  return article.category ? `<p class="${className}">${escapeHtml(article.category)}</p>` : '';
+function articleStatus(article) {
+  const time = article.readingMinutes ? ` · ${article.readingMinutes} min read` : '';
+  return statusLabel(article) + time;
 }
 
 function renderArticleArchive(rootHref) {
   return articles.map((article, index) => {
-    const status = article.readingMinutes
-      ? `${statusLabel(article)} · ${article.readingMinutes} min read`
-      : statusLabel(article);
     return `<article class="archive-article">
       <a class="archive-article-link" href="${articleUrl(article, rootHref)}">
         <span class="archive-article-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
         ${articleArt(article, rootHref)}
-        <div class="archive-article-copy">${articleTopic(article, 'archive-article-label')}<h2>${escapeHtml(article.title)}</h2>${excerpt(article, 'archive-excerpt')}</div>
-        <div class="archive-article-meta"><span>${escapeHtml(status)}</span><span class="archive-arrow" aria-hidden="true">↗</span></div>
+        <div class="archive-article-copy">${paragraph('archive-article-label', article.category)}<h2>${escapeHtml(article.title)}</h2>${paragraph('archive-excerpt', article.excerpt)}</div>
+        <div class="archive-article-meta"><span>${escapeHtml(articleStatus(article))}</span><span class="archive-arrow" aria-hidden="true">↗</span></div>
       </a>
     </article>`;
   }).join('');
@@ -200,14 +198,13 @@ function renderProjectArchive(rootHref) {
 
 function renderArticleHeader(article, rootHref) {
   const byline = article.readingMinutes
-    ? `<p class="article-byline">${escapeHtml(statusLabel(article))} · ${article.readingMinutes} min read</p>`
+    ? paragraph('article-byline', articleStatus(article))
     : '';
   const deck = article.status === 'coming-soon' ? statusLabel(article) : article.deck;
-  return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a>${articleTopic(article, 'eyebrow')}<h1>${escapeHtml(article.title)}</h1>${deck ? `<p class="article-deck">${escapeHtml(deck)}</p>` : ''}${byline}</header>`;
+  return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a>${paragraph('eyebrow', article.category)}<h1>${escapeHtml(article.title)}</h1>${paragraph('article-deck', deck)}${byline}</header>`;
 }
 
 function renderArticleDetail(article, rootHref) {
-  const header = renderArticleHeader(article, rootHref);
   if (article.status === 'published' && (typeof article.body !== 'string' || !article.body.trim())) {
     throw new Error(`Published article requires authored body markup: ${article.slug}`);
   }
@@ -220,7 +217,7 @@ function renderArticleDetail(article, rootHref) {
     <span aria-hidden="true">↗</span>
   </a>`;
   return `<article>
-    ${header}
+    ${renderArticleHeader(article, rootHref)}
     ${body}
   </article>
   ${more}`;
