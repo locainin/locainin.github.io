@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="rim" x2="1" y2=".55">
+      <stop stop-color="#536379"/><stop offset=".18" stop-color="#fcf4df"/>
+      <stop offset=".44" stop-color="#8995a9"/><stop offset=".65" stop-color="#f6f7ff"/>
+      <stop offset=".89" stop-color="#9ba4b0"/><stop offset="1" stop-color="#55647c"/>
+    </linearGradient>
+    <linearGradient id="wafer" x2=".85" y2="1">
+      <stop stop-color="#111637"/><stop offset=".26" stop-color="#355295"/>
+      <stop offset=".46" stop-color="#7fdce8"/><stop offset=".53" stop-color="#b29bfd"/>
+      <stop offset=".7" stop-color="#4e53af"/><stop offset="1" stop-color="#121d3e"/>
+    </linearGradient>
+    <pattern id="cores" width="6" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#101638" opacity=".58" d="M0 0h5v6H0z"/>
+      <path stroke="#fff" stroke-width=".6" opacity=".55" d="M1 5V1h3"/>
+    </pattern>
+    <g id="bank">
+      <rect width="11" height="14" rx="1" fill="#192033" stroke="#dcc899"/>
+      <path fill="#48566b" d="M2 2h7v10H2z"/>
+      <path stroke="#8993a1" stroke-dasharray="1 2" stroke-width="7" d="M5.5 3v9"/>
+    </g>
+    <g id="edge">
+      <path d="M-51-55H52" stroke="#f3bd6b" stroke-width="5" stroke-dasharray="2.5 2"/>
+      <path d="M-49-48h99" stroke="#b3b9c1" stroke-width="3" stroke-dasharray="9 2 2 2"/>
+      <circle cx="-55" cy="-55" r="2.3" fill="#ffe2a2"/>
+    </g>
+    <g id="memory">
+      <use href="#bank" x="-39" y="-30"/><use href="#bank" x="-39" y="-14"/>
+      <use href="#bank" x="-39" y="2"/><use href="#bank" x="-39" y="18"/>
+    </g>
+  </defs>
+  <rect x="-62" y="-62" width="124" height="124" rx="5" fill="#141d30" transform="translate(90 92) scale(1 .8) rotate(-31)"/>
+  <g transform="translate(90 98) scale(1 .8) rotate(-31)">
+    <rect x="-62" y="-62" width="124" height="124" rx="5" fill="#192a39" stroke="#637992"/>
+    <path stroke="#d19b53" stroke-width="7" stroke-dasharray="2 2" d="M-59-59V59H59"/>
+  </g>
+  <g transform="translate(90 87) scale(1 .8) rotate(-31)">
+    <rect x="-62" y="-62" width="124" height="124" rx="5" fill="#1c3441" stroke="url(#rim)" stroke-width="3"/>
+    <use href="#edge"/><use href="#edge" transform="rotate(90)"/>
+    <use href="#edge" transform="rotate(180)"/><use href="#edge" transform="rotate(270)"/>
+    <rect x="-45" y="-45" width="90" height="90" rx="3" fill="url(#rim)" stroke="#f1ede1"/>
+    <rect x="-41" y="-37" width="82" height="76" rx="2" fill="#111929"/>
+    <use href="#memory"/><use href="#memory" transform="scale(-1 1)"/>
+    <rect x="-25" y="-32" width="50" height="64" fill="url(#wafer)" stroke="#b0eeff" stroke-width="2"/>
+    <path fill="url(#cores)" d="M-24-31h48v62h-48z"/>
+    <path d="M0-32v64" stroke="#071632" stroke-width="3"/>
+    <path d="M-24-17h48m-48 33h48" stroke="#a4ffff" opacity=".8"/>
+    <path d="M-42-42h8l-8 8z" fill="#4a5262"/>
+  </g>
+</svg>

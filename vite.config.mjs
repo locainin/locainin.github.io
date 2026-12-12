@@ -24,6 +24,8 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 4173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
+    // The site only permits same-origin image and font files
+    assetsInlineLimit: 0,
     rolldownOptions: {
       input: [fileURLToPath(new URL('index.html', root)), ...routes],
     },

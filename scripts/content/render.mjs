@@ -74,14 +74,20 @@ function renderSiteHeader(rootHref, section, noScriptMessage) {
   </header>${section === 'home' ? '' : renderNoScriptNotice(noScriptMessage, 'shell nojs-page-note')}`;
 }
 
+// A forthcoming entry can have a title and status without a synopsis
+function excerpt(article, className) {
+  return article.excerpt ? `<p class="${className}">${escapeHtml(article.excerpt)}</p>` : '';
+}
+
 function renderHomepageArticles(rootHref) {
   return `<div class="notes-index">
     ${articles.filter((article) => article.featured).map((article, index) => {
-      const detail = article.readingMinutes ? `${article.category} / ${article.readingMinutes} min` : article.category;
+      const detail = article.status === 'published' && article.category ? article.category : statusLabel(article);
+      const time = article.readingMinutes ? `<span>${article.readingMinutes} min read</span>` : '';
       return `<article class="note">
         <a class="note-link" href="${articleUrl(article, rootHref)}">
           <span class="note-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
-          <div class="note-copy"><p class="note-kind">${escapeHtml(detail)} <span>${statusLabel(article)}</span></p><h3>${escapeHtml(article.title)}</h3><p class="note-excerpt">${escapeHtml(article.excerpt)}</p></div>
+          <div class="note-copy"><p class="note-kind">${escapeHtml(detail)}${time}</p><h3>${escapeHtml(article.title)}</h3>${excerpt(article, 'note-excerpt')}</div>
           <span class="note-arrow" aria-hidden="true">↗</span>
         </a>
       </article>`;
@@ -148,13 +154,23 @@ function renderHomepageProjects(rootHref) {
 
 function renderArticleSummary() {
   const groups = [
-    ['coming-soon', 'Coming soon'],
+    ['coming-soon', 'In progress'],
     ['published', 'Published'],
   ];
-  return `<div class="writing-hero-counts" aria-label="Article archive counts">${groups.map(([status, label]) => {
+  return `<div class="archive-counts" aria-label="Article archive counts">${groups.map(([status, label]) => {
     const count = articles.filter((article) => article.status === status).length;
     return count ? `<span><strong>${String(count).padStart(2, '0')}</strong><span>${label}</span></span>` : '';
   }).join('')}</div>`;
+}
+
+function articleArt(article, rootHref) {
+  return article.art
+    ? `<img class="article-art" src="${rootHref}assets/images/${escapeHtml(article.art)}" width="84" height="84" alt="">`
+    : '';
+}
+
+function articleTopic(article, className) {
+  return article.category ? `<p class="${className}">${escapeHtml(article.category)}</p>` : '';
 }
 
 function renderArticleArchive(rootHref) {
@@ -162,10 +178,11 @@ function renderArticleArchive(rootHref) {
     const status = article.readingMinutes
       ? `${statusLabel(article)} · ${article.readingMinutes} min read`
       : statusLabel(article);
-    return `<article class="archive-article archive-article--${escapeHtml(article.status)}">
+    return `<article class="archive-article">
       <a class="archive-article-link" href="${articleUrl(article, rootHref)}">
         <span class="archive-article-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
-        <div class="archive-article-copy"><p class="archive-article-label">${escapeHtml(article.category)}</p><h2>${escapeHtml(article.title)}</h2><p class="archive-excerpt">${escapeHtml(article.excerpt)}</p></div>
+        ${articleArt(article, rootHref)}
+        <div class="archive-article-copy">${articleTopic(article, 'archive-article-label')}<h2>${escapeHtml(article.title)}</h2>${excerpt(article, 'archive-excerpt')}</div>
         <div class="archive-article-meta"><span>${escapeHtml(status)}</span><span class="archive-arrow" aria-hidden="true">↗</span></div>
       </a>
     </article>`;
@@ -184,8 +201,9 @@ function renderProjectArchive(rootHref) {
 function renderArticleHeader(article, rootHref) {
   const byline = article.readingMinutes
     ? `<p class="article-byline">${escapeHtml(statusLabel(article))} · ${article.readingMinutes} min read</p>`
-    : `<p class="article-status">${escapeHtml(statusLabel(article))}</p>`;
-  return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a><p class="eyebrow">${escapeHtml(article.category)} / ${escapeHtml(statusLabel(article))}</p><h1>${escapeHtml(article.title)}</h1><p class="article-deck">${escapeHtml(article.deck)}</p>${byline}</header>`;
+    : '';
+  const deck = article.status === 'coming-soon' ? statusLabel(article) : article.deck;
+  return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a>${articleTopic(article, 'eyebrow')}<h1>${escapeHtml(article.title)}</h1>${deck ? `<p class="article-deck">${escapeHtml(deck)}</p>` : ''}${byline}</header>`;
 }
 
 function renderArticleDetail(article, rootHref) {
@@ -193,15 +211,19 @@ function renderArticleDetail(article, rootHref) {
   if (article.status === 'published' && (typeof article.body !== 'string' || !article.body.trim())) {
     throw new Error(`Published article requires authored body markup: ${article.slug}`);
   }
-  const body = article.status === 'coming-soon'
-    ? '<section class="article-placeholder" aria-label="Article status"><p>This article is in progress.</p></section>'
-    // Static source markup becomes the article body once writing is ready
-    : `<div class="article-body">${article.body}</div>`;
+  const body = article.status === 'published' ? `<div class="article-body">${article.body}</div>` : '';
+  // Keep the index link above the title and use the end of the page for the next entry
+  const next = articles[(articles.indexOf(article) + 1) % articles.length];
+  const more = next === article ? '' : `<a class="article-next" href="${articleUrl(next, rootHref)}">
+    ${articleArt(next, rootHref)}
+    <span><span class="eyebrow">Next · ${statusLabel(next)}</span><strong>${escapeHtml(next.title)}</strong></span>
+    <span aria-hidden="true">↗</span>
+  </a>`;
   return `<article>
     ${header}
     ${body}
   </article>
-  <a class="article-next" href="${rootHref}articles/"><span class="eyebrow">Articles ↗</span><strong>Browse all articles</strong></a>`;
+  ${more}`;
 }
 
 export function renderContentMarkers(html, { rootHref, section }) {

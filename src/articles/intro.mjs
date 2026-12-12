@@ -5,8 +5,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 function createIntro(document) {
   const intro = document.createElementNS(SVG_NS, 'svg');
   intro.classList.add('article-intro');
-  intro.setAttribute('viewBox', '0 0 1200 420');
-  intro.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   intro.setAttribute('aria-hidden', 'true');
   intro.setAttribute('focusable', 'false');
   intro.style.setProperty('--article-intro-duration', `${INTRO_DURATION_MS}ms`);
@@ -25,34 +23,54 @@ function createIntro(document) {
     const y = 24 + (index * 79.13) % 356;
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${index % 7 === 0 ? 2 : 1}"/>`;
   }).join('');
-  const rays = Array.from({ length: 12 }, (_, index) => `<path d="M0 -42v-9" transform="rotate(${index * 30})"/>`).join('');
+  // Alternating ray lengths keep the corona light at small sizes
+  const rays = Array.from({ length: 32 }, (_, i) =>
+    `<path d="M0-42v-${i % 4 === 0 ? 17 : i % 2 ? 5 : 10}" transform="rotate(${i * 11.25})"/>`).join('');
 
   intro.innerHTML = `
     <defs>
-      <radialGradient id="article-galaxy-core"><stop stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
-      <radialGradient id="article-sun-halo"><stop stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+      <radialGradient id="haze"><stop stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunrise"><stop stop-color="#ffb35b" stop-opacity=".65"/><stop offset="1" stop-color="#ffb35b" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunlight" cx=".34" cy=".23" r=".8">
+        <stop stop-color="#fffbd4"/><stop offset=".44" stop-color="#ffe599"/><stop offset=".8" stop-color="#ffb458"/><stop offset="1" stop-color="#f17b4c"/>
+      </radialGradient>
+      <radialGradient id="moonlight" cx=".65" cy=".28" r=".8">
+        <stop stop-color="#7489ca"/><stop offset=".72" stop-color="#27385f"/><stop offset="1" stop-color="#131e3b"/>
+      </radialGradient>
+      <linearGradient id="streak"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+      <path id="spark" d="M0-7Q.5-.5 6 0Q.5.5 0 7Q-.5.5-6 0Q-.5-.5 0-7" fill="currentColor"/>
     </defs>
-    <g class="article-intro__stars">${stars}</g>
-    <g class="article-intro__galaxy">
-      <ellipse cx="600" cy="205" rx="285" ry="122" fill="url(#article-galaxy-core)"/>
-      <g class="article-intro__arms">${arms}</g>
-      <ellipse class="article-intro__orbit" cx="600" cy="205" rx="260" ry="100" transform="rotate(-18 600 205)"/>
-      <circle cx="600" cy="205" r="3" class="article-intro__core"/>
+    <svg class="star-field" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">
+      <g class="article-intro__stars">${stars}</g>
+      <g class="article-intro__galaxy">
+        <ellipse cx="600" cy="205" rx="300" ry="128" fill="url(#haze)" opacity=".25"/>
+        <g fill="currentColor" opacity=".36">${arms}</g>
+        <ellipse cx="600" cy="205" rx="260" ry="100" transform="rotate(-18 600 205)" fill="none" stroke="currentColor" opacity=".15"/>
+        <use href="#spark" x="600" y="205"/>
+      </g>
+      <g class="article-intro__shooting-star"><path d="M912 83l98-59" stroke="url(#streak)"/><circle cx="912" cy="83" r="2.5"/></g>
+      <g class="article-intro__shooting-star streak-two"><path d="M320 120l70-42" stroke="url(#streak)"/><circle cx="320" cy="120" r="2"/></g>
+      <g class="article-intro__shooting-star streak-three"><path d="M1070 308l80-48" stroke="url(#streak)"/><circle cx="1070" cy="308" r="2"/></g>
+      <g class="article-intro__spark"><use href="#spark" x="218" y="276"/><use href="#spark" x="990" y="195"/><use href="#spark" x="505" y="52"/></g>
+    </svg>
+    <g class="article-intro__sun">
+      <circle r="96" fill="url(#sunrise)"/>
+      <g class="article-intro__rays" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">${rays}</g>
+      <circle r="37" fill="none" stroke="currentColor" opacity=".6"/>
+      <circle class="solar-disc" r="31" fill="url(#sunlight)" stroke="#fff1b9" stroke-width="1.4"/>
+      <path d="M-29 3h25m-14 6h47M-24 17h22M2 22h21" stroke="#fff7d8" stroke-width="1.4" opacity=".62"/>
+      <use href="#spark" x="50" y="-46"/><use href="#spark" x="-48" y="40"/>
     </g>
-    <g class="article-intro__sun" transform="translate(146 138)">
-      <circle r="91" fill="url(#article-sun-halo)"/>
-      <circle r="28" class="article-intro__sun-body"/>
-      <circle r="35" class="article-intro__sun-ring"/>
-      <g class="article-intro__rays">${rays}</g>
-    </g>
-    <g class="article-intro__moon" transform="translate(1060 115)">
-      <path d="M24 0A28 28 0 1 0 50 42A27 27 0 0 1 24 0Z"/>
-      <path class="article-intro__moon-orbit" d="M-22 51C-12 80 56 79 73 35"/>
-    </g>
-    <g class="article-intro__shooting-star article-intro__shooting-star--one"><path d="M1010 24 912 83"/><circle cx="912" cy="83" r="2.5"/></g>
-    <g class="article-intro__shooting-star article-intro__shooting-star--two"><path d="M390 78 320 120"/><circle cx="320" cy="120" r="2"/></g>
-    <g class="article-intro__shooting-star article-intro__shooting-star--three"><path d="M1150 260 1070 308"/><circle cx="1070" cy="308" r="2"/></g>
-    <g class="article-intro__spark"><path d="M218 276v12m-6-6h12M980 195v10m-5-5h10M76 53v8m-4-4h8"/></g>`;
+    <g class="article-intro__moon">
+      <circle r="95" fill="url(#haze)" opacity=".78"/>
+      <ellipse rx="60" ry="18" transform="rotate(-24)" fill="none" stroke="currentColor" opacity=".48"/>
+      <circle class="lunar-surface" r="34" fill="url(#moonlight)" stroke="currentColor" stroke-width=".7"/>
+      <path d="M-3-34A34 34 0 1 0 33 8A30 30 0 0 1-3-34" fill="#e6eeff"/>
+      <g fill="#91a7da" opacity=".54"><circle cx="-22" cy="4" r="5"/><circle cx="-20" cy="-10" r="2.5"/><circle cx="-6" cy="23" r="3"/><circle cx="6" cy="25" r="1.7"/></g>
+      <path d="M-55 24a60 18-24 0 0 110-48" fill="none" stroke="currentColor" opacity=".8"/>
+      <circle cx="43" cy="-6" r="2.5" fill="currentColor"/>
+      <use href="#spark" x="30" y="-38"/><use href="#spark" x="-41" y="-22"/><use href="#spark" x="-24" y="46"/>
+    </g>`;
   return intro;
 }
 
@@ -68,11 +86,16 @@ export function initArticleIntro(document, browser) {
   const intro = createIntro(document);
   let active = true;
   let timeoutId;
+  // End this one-shot opening when the reader scrolls past it
+  const observer = browser.IntersectionObserver && new browser.IntersectionObserver(entries => {
+    if (!entries.at(-1).isIntersecting) removeIntro();
+  });
 
   // The same cleanup handles completion, preferences, and page teardown
   const removeIntro = () => {
     if (!active) return;
     active = false;
+    observer?.disconnect();
     browser.clearTimeout(timeoutId);
     motionPreference.removeEventListener('change', onMotionPreferenceChange);
     document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -87,6 +110,7 @@ export function initArticleIntro(document, browser) {
 
   // Absolute positioning fills the title background without changing its measure
   titleArea.prepend(intro);
+  observer?.observe(intro);
   motionPreference.addEventListener('change', onMotionPreferenceChange);
   document.addEventListener('visibilitychange', onVisibilityChange);
   // The timer ends with the CSS fade and releases the decorative nodes

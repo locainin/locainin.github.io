@@ -1,5 +1,5 @@
 /* Long-form pages stay close to the site's cool night palette */
-.reading-page {
+[data-theme="dark"] .reading-page {
   --bg: #10131c;
   --surface: #181e2a;
   --text: #e8ebf4;
@@ -9,20 +9,20 @@
   --accent: #acbbff;
 }
 
-/* Light reading mode uses blue gray surfaces with clear text contrast */
-[data-theme="light"] .reading-page {
-  --bg: #f0f2f8;
-  --surface: #e5e9f2;
-  --text: #232939;
-  --muted: #5d667d;
-  --metadata: #5c6780;
-  --line: #cbd2e2;
-  --accent: #4359aa;
+/* Keep the complete artwork visible beside the title at every size */
+.article-art {
+  flex: none;
+  width: clamp(60px, 10vw, 84px);
+  height: auto;
+  transition: transform 220ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-page a:is(:hover, :focus-visible) .article-art { transform: scale(1.05); }
 }
 
 /* The reading measure stays narrow enough for a comfortable line length */
 .reading-shell { width: min(680px, calc(100% - 48px)); margin-inline: auto; }
-.article-header { padding-block: 44px 36px; border-bottom: 1px solid var(--line); }
+.article-header { padding-block: 44px 36px; }
 
 /* Monospace labels keep the shared site voice around the serif article */
 .back-link {
@@ -35,6 +35,7 @@
   transition: color 160ms ease;
 }
 .back-link:hover { color: var(--accent); }
+.eyebrow { color: var(--muted); font: var(--font-xs)/1.7 var(--mono); letter-spacing: 1px; text-transform: uppercase; }
 .article-header .eyebrow { color: var(--accent); letter-spacing: 1.1px; }
 
 /* The headline and deck establish a quieter editorial hierarchy */
@@ -57,10 +58,10 @@
   line-height: 1.55;
 }
 .article-byline { color: var(--metadata); font: var(--font-xs)/1.8 var(--mono); margin-top: 24px; }
-.article-status { margin-top: 21px; color: var(--accent); font: var(--font-xs)/1.8 var(--mono); letter-spacing: .5px; text-transform: uppercase; }
 
 /* Serif body copy gives long paragraphs room to breathe */
 .article-body {
+  border-top: 1px solid var(--line);
   padding-block: 36px 54px;
   color: var(--text);
   font-family: var(--serif);
@@ -84,7 +85,6 @@
 .article-body code { padding: .12em .32em; background: var(--surface); font: var(--font-sm)/1.5 var(--mono); }
 .article-body pre { overflow-x: auto; margin: 28px 0 32px; padding: 21px 22px; border: 1px solid var(--line); background: var(--surface); font: var(--font-sm)/1.7 var(--mono); tab-size: 2; }
 .article-body pre code { padding: 0; background: transparent; font: inherit; }
-.article-placeholder { padding-block: 28px 52px; color: var(--muted); font: 17px/1.8 var(--serif); }
 
 /* Blue accents distinguish links and quoted passages without adding chrome */
 .article-body a {
@@ -104,10 +104,10 @@
 }
 
 .article-next {
-  display: block;
+  display: flex; align-items: center; gap: clamp(14px, 3vw, 28px);
   border-top: 1px solid var(--line);
   margin-bottom: 50px;
-  padding-top: 23px;
+  padding-top: 28px;
 }
 .article-next .eyebrow { display: block; margin-bottom: 11px; }
 .article-next strong {
@@ -115,7 +115,8 @@
   line-height: 1.4;
   transition: color 160ms ease;
 }
-.article-next:hover strong { color: var(--accent); }
+.article-next > span:last-child { margin-left: auto; font-size: 22px; color: var(--accent); }
+.article-next:is(:hover, :focus-visible) strong { color: var(--accent); }
 
 /* Mobile keeps the heading scale and paragraph rhythm readable */
 @media (max-width: 680px) {
@@ -129,5 +130,9 @@
   .article-body h3 { font-size: 19px; }
   .article-body pre { padding: 16px; }
   .article-body blockquote { font-size: 21px; }
-  .article-next strong { font-size: 22px; }
+  .article-next .eyebrow { margin-bottom: 6px; letter-spacing: 0; }
+  .article-next strong { font-size: 20px; line-height: 1.2; }
+}
+@media (max-width: 365px) {
+  .article-next > span:last-child { display: none; }
 }

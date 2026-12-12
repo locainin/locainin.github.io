@@ -16,28 +16,28 @@
   pointer-events: none;
   animation: article-intro-lifetime var(--article-intro-duration) ease-in-out both;
 }
-.article-intro__stars { fill: currentColor; opacity: .58; }
+/* The central dust stays faint behind the type */
+.article-intro__stars { fill: currentColor; opacity: .4; }
 .article-intro__galaxy { transform-origin: 50% 48.8%; transform-box: view-box; animation: article-galaxy-turn var(--article-intro-duration) linear both; }
-.article-intro__arms { fill: currentColor; opacity: .42; }
-.article-intro__orbit { fill: none; stroke: currentColor; stroke-width: .6; opacity: .22; }
-.article-intro__core { fill: currentColor; opacity: .4; }
 
-/* The warmer sun and cool crescent give the wide scene two quiet anchors */
-.article-intro__sun { color: #e8bd77; }
-.article-intro__sun-body { fill: currentColor; opacity: .8; }
-.article-intro__sun-ring { fill: none; stroke: currentColor; stroke-width: .8; opacity: .55; }
-.article-intro__rays { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; opacity: .8; }
-.article-intro__moon { fill: currentColor; opacity: .9; }
-.article-intro__moon-orbit { fill: none; stroke: currentColor; stroke-width: .8; opacity: .4; }
-[data-theme="light"] .article-intro__sun { color: #a66c21; }
+/* SVG groups are positioned against the outer viewport, independent of the cropped stars */
+.article-intro__sun { transform: translate(10%, 41%); color: #ffc375; }
+.article-intro__moon { transform: translate(90%, 41%); }
+.article-intro__rays { animation: solar-turn var(--article-intro-duration) linear both; }
+[data-theme="light"] .article-intro__sun { color: #b46725; }
+@keyframes solar-turn { to { transform: rotate(20deg); } }
 
-/* Streaks cross the scene once and finish before the background fades */
-.article-intro__shooting-star { fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transform-box: view-box; }
-.article-intro__shooting-star path { stroke-opacity: .6; }
-.article-intro__shooting-star--one { animation: article-intro-shoot 1.8s ease-out 1.7s both; }
-.article-intro__shooting-star--two { animation: article-intro-shoot 1.7s ease-out 3.8s both; }
-.article-intro__shooting-star--three { animation: article-intro-shoot 1.6s ease-out 6s both; }
-.article-intro__spark { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; opacity: 0; animation: article-intro-twinkle 2.4s ease-in-out 2.5s 2 both; }
+/* Above the headline, the two symbols share the space beside the back link */
+@media (max-width: 1030px) {
+  .article-intro__sun { transform: translate(calc(100% - 120px), 65px) scale(.47); }
+  .article-intro__moon { transform: translate(calc(100% - 42px), 65px) scale(.47); }
+}
+
+/* The three streaks keep the original timing */
+.article-intro__shooting-star { fill: currentColor; stroke-width: 1.5; opacity: 0; animation: article-intro-shoot 1.8s ease-out 1.7s both; }
+.streak-two { animation-duration: 1.7s; animation-delay: 3.8s; }
+.streak-three { animation-duration: 1.6s; animation-delay: 6s; }
+.article-intro__spark { opacity: 0; animation: article-intro-twinkle 2.4s ease-in-out 2.5s 2 both; }
 
 /* The scene reaches full visibility in 1.3 seconds of its ten-second run */
 @keyframes article-intro-lifetime { 0% { opacity: 0; } 13%, 65% { opacity: .85; } 100% { opacity: 0; } }
