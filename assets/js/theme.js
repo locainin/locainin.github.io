@@ -35,13 +35,19 @@
     button.addEventListener('click', () => {
       // Keep this choice for the page even if storage is blocked
       explicit = true;
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      updateLabel();
-      try {
-        localStorage.setItem('theme', root.dataset.theme);
-      } catch {
-        // Theme switching still works when saving is unavailable
-      }
+      const toggle = () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        updateLabel();
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {
+          // Theme switching still works when saving is unavailable
+        }
+      };
+      // Capture only explicit toggles, never the first paint or system changes
+      if (document.startViewTransition && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.startViewTransition(toggle);
+      } else toggle();
     });
   });
 })();
