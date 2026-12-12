@@ -1,0 +1,36 @@
+.algorithms { width: min(100%, 512px); margin-inline: auto; }
+.algorithms svg { display: block; width: 100%; height: auto; border-radius: 10px; font-family: var(--mono); box-shadow: var(--preview-shadow); }
+.algorithms .result { fill: #ffca87; font-size: 16px; }
+.algorithms figcaption { display: flex; justify-content: space-between; margin-top: 6px; }
+.algorithms [data-next-trace] { background: transparent; border: 0; color: var(--accent); font-size: var(--font-sm); min-height: 44px; }
+.algorithms [data-loop-toggle] { color: var(--muted); }
+.algorithms [data-next-trace]:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .algorithms [data-loop-toggle] { display: none; } }
+
+/* Each scene rests on its result when scripting or motion is off */
+@media (prefers-reduced-motion: no-preference) {
+  .algorithms[data-playing] [data-trace]:not([display]) {
+    --run: 6s ease-in-out both;
+    animation: algorithm-scene 6s linear infinite;
+    .tree-route { stroke-dasharray: 1; animation: route var(--run); }
+    .tree-cursor { animation: visit var(--run); }
+    .linear-cursor { animation: scan 6s steps(5) both; }
+    .binary-cursor { animation: bisect var(--run); }
+    .left-half { animation: fade-cell 400ms 1.6s both; }
+    .right-half { animation: fade-cell 400ms 3.3s both; }
+    .merge-pairs { animation: fade-cell 500ms 1.3s both; }
+    .merge-output { animation: fade-cell 500ms 2.9s both; }
+    .merge-output > g { animation: fade-cell 300ms 3s both; }
+    .merge-output > g:nth-child(2) { animation-delay: 3.25s; }
+    .merge-output > g:nth-child(3) { animation-delay: 3.5s; }
+    .merge-output > g:nth-child(4) { animation-delay: 3.75s; }
+    .result { animation: show-result 450ms 4.1s both; }
+  }
+  @keyframes algorithm-scene { 0%, 100% { opacity: 0; } 6%, 94% { opacity: 1; } }
+  @keyframes route { 0%, 19% { stroke-dashoffset: 1; } 29%, 46% { stroke-dashoffset: .414; } 60%, 100% { stroke-dashoffset: 0; } }
+  @keyframes visit { 0%, 19% { transform: translate(-48px,-128px); } 29%, 46% { transform: translate(64px,-64px); } 60%, 100% { transform: none; } }
+  @keyframes scan { 0%, 5% { transform: translateX(-320px); } 66%, 100% { transform: none; } }
+  @keyframes bisect { 0%, 26% { transform: translateX(-64px); } 35%, 54% { transform: translateX(64px); } 64%, 100% { transform: none; } }
+  @keyframes fade-cell { from { opacity: 0; } }
+  @keyframes show-result { from { opacity: 0; transform: translateY(-14px); } }
+}

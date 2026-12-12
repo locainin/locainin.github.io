@@ -10,8 +10,6 @@
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/home.css">
-  <link rel="stylesheet" href="assets/css/projects.css">
-  <link rel="stylesheet" href="assets/css/notification.css">
   <link rel="stylesheet" href="assets/css/terminal.css">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plex-mono-semibold.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +17,6 @@
   <script type="module" src="assets/js/motion.js"></script>
   <script type="module" src="src/terminal/main.mjs"></script>
   <script type="module" src="src/media/main.mjs"></script>
-  <script type="module" src="src/notifications/main.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,15 +24,21 @@
 
   <main id="main">
     <section class="intro-section" aria-labelledby="intro-title">
+      <div class="sky" aria-hidden="true">
+        <div class="clouds"></div>
+        <div class="meteor"></div>
+      </div>
       <div class="hero-layout shell">
         <div class="hero">
-          <p class="intro-kicker"><span aria-hidden="true">✳</span> A personal corner of the internet</p>
           <div id="terminal-root"><!-- terminal-intro --></div>
           <noscript><p class="nojs-note nojs-feature-note">no javascript. the train gets a day off :)</p></noscript>
           <div class="intro-links"><a href="articles/">Read something <span aria-hidden="true">↓</span></a><a class="mobile-project-jump" href="#projects">See projects <span aria-hidden="true">↓</span></a><a class="source-link" href="https://github.com/locainin/locainin.github.io">Find the source <span aria-hidden="true">↗</span></a></div>
         </div>
         <aside class="off-clock" id="off-clock" aria-label="Off the clock">
-          <div class="channel-note"><span aria-hidden="true">↙</span></div>
+          <svg class="channel-note" aria-hidden="true" viewBox="0 0 108 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+            <path d="M103 9C87 7 66 12 65 26C64 41 91 29 76 21C58 11 23 26 10 56M10 39L8 58L26 49"/>
+            <path d="M37 4l1 8m-4-4 8-1m-24 9 3 4m-4 0 5-4" stroke-width="1.7"/>
+          </svg>
           <!-- no-script-note -->
           <figure class="media-window dance-window" data-media-loop>
             <div class="media-titlebar"><span><span class="live-dot" aria-hidden="true"></span> off-the-clock.mp4</span><span aria-hidden="true">– &nbsp; □ &nbsp; ×</span></div>
@@ -45,34 +48,39 @@
           <p class="channel-sticker" aria-hidden="true">KEEP THIS TAB OPEN ↗</p>
         </aside>
       </div>
-
     </section>
 
-    <section class="notebook" id="articles" aria-labelledby="articles-title">
-      <div class="notebook-layout shell">
-        <header class="notes-heading">
-          <p class="section-index">01 / The notebook</p>
-          <h2 id="articles-title">Articles<span>&amp; other tangents.</span></h2>
-          <p class="notebook-intro">Things learned, things made,<br>things worth keeping.</p>
-          <figure class="sky-window" data-media-loop>
-            <video src="assets/media/sky-loop.mp4" poster="assets/media/sky-loop.webp" width="400" height="224" controls muted loop playsinline preload="none" aria-label="Rei Ayanami under a blue sky, from the personal GIF collection">Rei Ayanami under a blue sky</video>
-            <figcaption><span>no thoughts, just sky.</span><button type="button" data-loop-toggle hidden>Play loop</button></figcaption>
-          </figure>
-        </header>
-        <div class="notebook-entries">
-          <!-- homepage-writing -->
-          <a class="archive-link notebook-cta" href="articles/">All articles <span aria-hidden="true">↗</span></a>
+    <div class="paper">
+      <section class="notebook" id="articles" aria-labelledby="articles-title">
+        <div class="notebook-layout shell">
+          <header class="notes-heading">
+            <h2 id="articles-title">Articles<span>&amp; other tangents.</span></h2>
+            <p class="notebook-intro">Things learned, things made,<br>things worth keeping.</p>
+            <figure class="sky-window" data-media-loop>
+              <video src="assets/media/sky-loop.mp4" poster="assets/media/sky-loop.webp" width="400" height="224" controls muted loop playsinline preload="none" aria-label="Rei Ayanami under a blue sky, from the personal GIF collection">Rei Ayanami under a blue sky</video>
+              <figcaption><span>no thoughts, just sky.</span><button type="button" data-loop-toggle hidden>Play loop</button></figcaption>
+            </figure>
+          </header>
+          <div class="notebook-entries">
+            <!-- homepage-writing -->
+            <a class="notebook-cta" href="articles/">All articles <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="projects-section shell" id="projects" aria-labelledby="projects-title">
-      <header class="projects-heading reveal">
-        <div><p class="section-index">02 / Open source</p><h2 id="projects-title">Projects<span aria-hidden="true">/</span></h2></div>
-      </header>
-      <!-- homepage-projects -->
-    </section>
+      <section class="project-sampler" id="projects" aria-labelledby="projects-title">
+        <div class="shell reveal">
+          <header class="sampler-heading">
+            <h2 id="projects-title">Featured projects</h2>
+            <a href="projects/">All projects <span aria-hidden="true">↗</span></a>
+          </header>
+          <!-- homepage-projects -->
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="site-footer shell"><span>© 2026 locainin <span class="footer-aside">/ still figuring things out</span></span><a class="back-top" href="#intro-title">Back to the prompt <span aria-hidden="true">↑</span></a></footer>
+  <footer class="home-footer">
+    <div class="site-footer shell"><span>© 2026 locainin <span class="footer-aside">/ still figuring things out</span></span><a class="back-top" href="#intro-title">Back to the prompt <span aria-hidden="true">↑</span></a></div>
+  </footer>
 </body>
 </html>

@@ -3,29 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Open source projects and repositories from locainin.">
+  <meta name="description" content="Browse locainin’s collection of open source desktop tools, systems software and experiments.">
   <meta name="color-scheme" content="dark light">
   <title>Projects — locainin</title>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/archive.css">
+  <link rel="stylesheet" href="../assets/css/projects.css">
   <link rel="stylesheet" href="../assets/css/notification.css">
-  <script type="module" src="../src/notifications/main.mjs"></script>
+  <link rel="stylesheet" href="../assets/css/witnesslane.css">
+  <link rel="stylesheet" href="../assets/css/algorithms.css">
+  <script type="module" src="../assets/js/motion.js"></script>
   <script type="module" src="../src/media/main.mjs"></script>
+  <script type="module" src="../src/notifications/main.mjs"></script>
+  <link rel="preload" href="../assets/fonts/geist-serif-heart.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../assets/fonts/plex-mono-semibold.woff2" as="font" type="font/woff2" crossorigin>
   <!-- theme-init -->
 </head>
-<body class="archive-page project-archive-page">
+<body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="head-stars" aria-hidden="true">
+    <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+    <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+    <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+  </div>
   <!-- shared-header -->
-  <main id="main" class="archive-shell project-archive-shell">
-    <header class="project-archive-hero">
-      <a class="back-link" href="../index.html">← Back to the homepage</a>
-      <p class="project-archive-path"><span>~/</span>projects</p>
-      <h1>Projects<span aria-hidden="true"> /</span></h1>
-      <p class="archive-deck">Linux tools, image steganography, and code.</p>
-      <!-- project-summary -->
+  <main id="main" class="directory shell">
+    <header class="directory-heading">
+      <h1>Projects</h1>
+      <svg class="flight" aria-hidden="true" viewBox="0 0 330 96" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <path id="route" d="M4 84C51 37 161 39 143 72C130 97 57 67 123 37C182 10 198 91 264 44"/>
+          <mask id="trail"><use href="#route" stroke="white" stroke-width="4"/></mask>
+        </defs>
+        <use href="#route" stroke-dasharray="4 6" stroke-width="1.6" mask="url(#trail)"/>
+        <g class="plane">
+          <path d="M251 28L322 5L291 61L280 39L263 47L268 35Z" fill="currentColor"/>
+          <path d="M268 35L322 5L280 39L263 47Z" fill="var(--bg)" stroke-width="1.8"/>
+        </g>
+        <path d="M26 15v12m-6-6h12m164 49v14m-7-7h14M229 14v8m-4-4h8" stroke="var(--amber)" stroke-width="2.4"/>
+      </svg>
     </header>
     <!-- projects-archive -->
   </main>

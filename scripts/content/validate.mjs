@@ -4,7 +4,7 @@ import { projectVideoType } from '../../src/data/projects.mjs';
 
 // Slugs become URL segments and element IDs in generated markup
 const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const markerPattern = /<!--\s*(?:theme-init|terminal-intro|shared-header|no-script-note|homepage-writing|homepage-projects|writing-summary|writing-archive|project-summary|projects-archive|article-detail)(?=[\s:<]|-->|$)|__PAGE_[A-Z0-9_]+__/;
+const markerPattern = /<!--\s*(?:theme-init|terminal-intro|shared-header|no-script-note|homepage-writing|homepage-projects|writing-summary|writing-archive|projects-archive|article-detail)(?=[\s:<]|-->|$)|__PAGE_[A-Z0-9_]+__/;
 
 function checkSlugs(records, label) {
   const seen = new Set();
@@ -92,17 +92,8 @@ async function checkMedia(root, project) {
 
 async function checkProjects(root, projects) {
   checkSlugs(projects, 'project');
-  // Each home slot has a fixed place in the generated page
-  for (const slot of ['notifications', 'stego', 'more']) {
-    if (projects.filter((project) => project.home === slot).length !== 1) {
-      throw new Error(`Homepage requires exactly one ${slot} project`);
-    }
-  }
-  // Optional archive media follows the same contract as featured media
   for (const project of projects) {
-    if (['stego', 'more'].includes(project.home) || project.media !== undefined) {
-      await checkMedia(root, project);
-    }
+    if (project.media !== undefined) await checkMedia(root, project);
   }
 }
 

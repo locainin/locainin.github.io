@@ -1,7 +1,11 @@
+import { renderAlgorithms } from './algorithms.mjs';
+import { readFileSync } from 'node:fs';
 import { articles } from '../../src/data/articles.mjs';
 import { projects } from '../../src/data/projects.mjs';
 import { renderNotificationPreview } from './notification.mjs';
 
+// Inline the diagram so the media controller can stop the CSS loop offscreen
+const witnesslaneArt = readFileSync(new URL('../../assets/images/witnesslane.svg', import.meta.url), 'utf8');
 const githubBase = 'https://github.com/locainin/';
 
 // The browser shows this HTML only when page scripts are disabled
@@ -28,12 +32,12 @@ function stackLabel(stack = []) {
 }
 
 // Both project animations share playback markup while keeping their own assets
-function renderProjectAnimation(project, rootHref, className, caption = project.media.caption) {
+function renderProjectAnimation(project, rootHref) {
   const { animation, video, type, poster, width, height, alt, description } = project.media;
   const descriptionId = `${project.slug}-description`;
-  return `<figure class="${className}" data-media-loop aria-label="${escapeHtml(alt)}" aria-describedby="${descriptionId}">
+  return `<figure class="project-animation" data-media-loop aria-label="${escapeHtml(alt)}" aria-describedby="${descriptionId}">
     <div class="project-media-stage">
-      <video data-project-video data-video-type="${escapeHtml(type)}" src="${rootHref}${escapeHtml(video)}" width="${width}" height="${height}" poster="${rootHref}${escapeHtml(poster)}" muted loop playsinline preload="none" hidden aria-hidden="true"></video>
+      <video data-project-video data-video-type="${escapeHtml(type)}" src="${rootHref}${escapeHtml(video)}" width="${width}" height="${height}" muted loop playsinline preload="none" hidden aria-hidden="true"></video>
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="${rootHref}${escapeHtml(poster)}">
         <source media="(scripting: enabled)" srcset="${rootHref}${escapeHtml(poster)}">
@@ -41,7 +45,7 @@ function renderProjectAnimation(project, rootHref, className, caption = project.
       </picture>
     </div>
     <p class="sr-only" id="${descriptionId}">${escapeHtml(description)}</p>
-    <figcaption>${caption ? `<span>${escapeHtml(caption)}</span>` : ''}<button type="button" data-loop-toggle hidden>Stop animation</button></figcaption>
+    <figcaption><button type="button" data-loop-toggle hidden>Stop animation</button></figcaption>
   </figure>`;
 }
 
@@ -85,68 +89,61 @@ function renderHomepageArticles(rootHref) {
   </div>`;
 }
 
-function renderProjectCopy(project, index, options = {}) {
-  const {
-    element = 'div',
-    heading = 'h3',
-    className = 'project-copy',
-    archiveLink = false,
-    showNumber = true,
-    showStack = true,
-  } = options;
-  const href = `${githubBase}${encodeURIComponent(project.repository)}`;
-  const label = showNumber
-    ? `${String(index + 1).padStart(2, '0')} / ${project.category}`
-    : project.category;
-  const attrs = element === 'a' ? ` href="${href}"` : '';
-  const link = archiveLink
-    ? `<a class="project-source" href="${href}">GitHub source <span aria-hidden="true">↗</span></a>`
-    : '<span class="repository-link">View repository <span aria-hidden="true">↗</span></span>';
-  const note = project.note ? `<span class="project-note">${escapeHtml(project.note)}</span>` : '';
-  return `<${element} class="${className}"${attrs}>
-    <span class="project-index">${escapeHtml(label)}</span>
-    <${heading}>${escapeHtml(project.title)}</${heading}>
+function projectIcon(project, size) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${escapeHtml(project.iconPath)}"/></svg>`;
+}
+
+function renderProjectCopy(project, index) {
+  const label = `${String(index + 1).padStart(2, '0')} / ${project.category}`;
+  return `<a class="project-copy" href="${githubBase}${encodeURIComponent(project.repository)}">
+    <span class="project-index">
+      ${projectIcon(project, 17)}
+      ${escapeHtml(label)}
+    </span>
+    <h2>${escapeHtml(project.title)}</h2>
     <p>${escapeHtml(project.description)}</p>
-    ${showStack ? `<span class="project-stack">${stackLabel(project.stack)}</span>` : ''}
-    ${note}
-    ${link}
-  </${element}>`;
+    <span class="project-stack">${stackLabel(project.stack)}</span>
+    <span class="repository-link">View repository <span aria-hidden="true">↗</span></span>
+  </a>`;
 }
 
-function renderFeaturedProject(project, index) {
-  if (project.home === 'notifications') {
-    return `<article class="project">
-      <div class="project-feature-link">
-        ${renderProjectCopy(project, index, { element: 'a' })}
-        ${renderNotificationPreview()}
-      </div>
-    </article>`;
-  }
-
-  return `<article class="project">
-    <div class="project-feature-link">
-      ${renderProjectCopy(project, index, { element: 'a' })}
-      ${renderProjectAnimation(project, '', 'project-visual stego-demo')}
-    </div>
-  </article>`;
-}
-
-function renderHomepageProjects() {
-  const featured = projects.filter((project) => ['notifications', 'stego'].includes(project.home));
-  const moreProject = projects.find((project) => project.home === 'more');
-  return `<p class="project-group-label">Featured projects</p>
-    <div class="project-features">${featured.map(renderFeaturedProject).join('')}</div>
-    <div class="project-continuation">
-      <article class="project project-more-entry">
-        ${renderProjectCopy(moreProject, featured.length, { element: 'a', showStack: false })}
-        ${renderProjectAnimation(moreProject, '', 'project-animation proton-demo')}
-      </article>
-      <a class="project-directory-link" href="projects/">
-        <span class="project-directory-path">~/projects</span>
-        <strong>Explore all projects <span aria-hidden="true">↗</span></strong>
-        <span>${projects.length} repositories. More things to dig into.</span>
+function renderProjectPreview(project, rootHref) {
+  if (project.slug === 'witnesslane') {
+    return `<figure class="witnesslane-preview" data-media-loop>
+      <a class="witnesslane-demo" href="${rootHref}witnesslane/" aria-label="Click for live demo — WitnessLane" aria-describedby="wl-description">
+        ${witnesslaneArt}
+        <span>Click for live demo</span>
       </a>
-    </div>`;
+      <button type="button" data-loop-toggle hidden>Stop animation</button>
+      <button type="button" data-next-trace aria-label="Next replay example" title="Next replay example" hidden>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l9 6-9 6zM16 4v12"/></svg>
+      </button>
+    </figure>`;
+  }
+  if (project.slug === 'unixnotis') return renderNotificationPreview();
+  if (project.media) return renderProjectAnimation(project, rootHref);
+  if (project.slug === 'data-structures-and-algorithms') {
+    return `<figure class="algorithms" data-media-loop aria-label="Tree search, linear search, merge sort and binary search">
+      ${renderAlgorithms()}
+      <figcaption>
+        <button type="button" data-next-trace hidden>Next algorithm →</button>
+        <button type="button" data-loop-toggle hidden>Stop animation</button>
+      </figcaption>
+    </figure>`;
+  }
+  return '';
+}
+
+function renderHomepageProjects(rootHref) {
+  return `<ul class="project-links">${projects.filter(project => project.home).map(project => `
+    <li class="project-shortcut">
+      <a href="${rootHref}projects/#${escapeHtml(project.slug)}">
+        ${projectIcon(project, 28)}
+        <strong>${escapeHtml(project.title)}</strong>
+        <span>${escapeHtml(project.category)}</span>
+      </a>
+      ${project.slug === 'witnesslane' ? `<a class="demo-link" aria-label="Live demo of WitnessLane" href="${rootHref}witnesslane/">Live demo</a>` : ''}
+    </li>`).join('')}</ul>`;
 }
 
 function renderArticleSummary() {
@@ -175,46 +172,13 @@ function renderArticleArchive(rootHref) {
   }).join('');
 }
 
-function renderProjectSummary() {
-  const featured = projects.filter((project) => ['notifications', 'stego'].includes(project.home)).length;
-  return `<div class="project-archive-summary"><strong>${String(projects.length).padStart(2, '0')}</strong><span>repositories</span><span class="project-archive-summary-note">${String(featured).padStart(2, '0')} featured / ${String(projects.length - featured).padStart(2, '0')} more</span></div>`;
-}
-
-function renderProjectFeature(project, index, rootHref) {
-  const info = renderProjectCopy(project, index, {
-    heading: 'h2',
-    className: 'project-archive-feature-copy',
-    archiveLink: true,
-  });
-  if (project.home === 'notifications') {
-    return `<article class="project-archive-feature project-archive-feature--notifications">
-      ${info}
-      ${renderNotificationPreview()}
-    </article>`;
-  }
-
-  return `<article class="project-archive-feature project-archive-feature--stego">
-    ${renderProjectAnimation(project, rootHref, 'project-archive-poster archive-project-animation', 'INPLAINSIGHT / RGB LSB ILLUSTRATION')}
-    ${info}
-  </article>`;
-}
-
+// Each homepage shortcut lands directly on the matching project
 function renderProjectArchive(rootHref) {
-  const featured = projects.filter((project) => ['notifications', 'stego'].includes(project.home));
-  const remaining = projects.filter((project) => !['notifications', 'stego'].includes(project.home));
-  return `<div class="project-archive-featured">
-      ${featured.map((project) => renderProjectFeature(project, projects.indexOf(project), rootHref)).join('')}
-    </div>
-    <section class="project-archive-more" aria-labelledby="project-archive-more-title">
-      <header class="project-archive-more-heading"><p class="project-archive-path"><span>02</span> / MORE FROM THE REPOSITORY LIST</p><h2 id="project-archive-more-title">Further down the tree<span> /</span></h2></header>
-      <div class="archive-project-list">${remaining.map((project) => {
-        const index = projects.indexOf(project);
-        return `<article class="archive-project">
-          <span class="archive-project-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
-          <div class="archive-project-details${project.media ? ' archive-project-details--media' : ''}">${renderProjectCopy(project, index, { heading: 'h3', className: 'archive-project-copy', archiveLink: true, showNumber: false })}${project.media ? renderProjectAnimation(project, rootHref, 'project-animation archive-project-animation') : ''}</div>
-        </article>`;
-      }).join('')}</div>
-    </section>`;
+  return `<div class="project-features" id="projects">${projects.map((project, index) => `
+    <article class="project" id="${escapeHtml(project.slug)}" data-project="${escapeHtml(project.slug)}">
+      ${renderProjectCopy(project, index)}
+      ${renderProjectPreview(project, rootHref)}
+    </article>`).join('')}</div>`;
 }
 
 function renderArticleHeader(article, rootHref) {
@@ -251,11 +215,10 @@ export function renderContentMarkers(html, { rootHref, section }) {
   html = html.replace('<!-- shared-header -->', renderSiteHeader(rootHref, section, pageNote));
   html = html.replace('<!-- no-script-note -->', renderNoScriptNotice('no javascript? fair enough :) the video still plays with its own controls.', 'nojs-media-note'));
   html = html.replace('<!-- homepage-writing -->', renderHomepageArticles(rootHref));
-  html = html.replace('<!-- homepage-projects -->', renderHomepageProjects());
+  html = html.replace('<!-- homepage-projects -->', () => renderHomepageProjects(rootHref));
   html = html.replace('<!-- writing-summary -->', renderArticleSummary());
   html = html.replace('<!-- writing-archive -->', renderArticleArchive(rootHref));
-  html = html.replace('<!-- project-summary -->', renderProjectSummary());
-  html = html.replace('<!-- projects-archive -->', renderProjectArchive(rootHref));
+  html = html.replace('<!-- projects-archive -->', () => renderProjectArchive(rootHref));
 
   if (articleMarker) {
     const slug = articleMarker[1];

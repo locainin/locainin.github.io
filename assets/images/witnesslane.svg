@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 520 264" width="520" height="264" fill="none" font-family="monospace" font-size="16">
+  <title>WitnessLane replay examples</title>
+  <desc id="wl-description">In the Use After Free recording, C allocates a buffer at event 8 and frees it at 17. Rust reads it at event 20. In the Data Race recording, a C write and a Rust read overlap on the four bytes of shared_counter. In Mutex Deadlock, T2 holds ALPHA and waits for BETA, T3 holds BETA and waits for GAMMA, and T4 holds GAMMA and waits for ALPHA.</desc>
+  <defs>
+    <pattern id="wl-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#344257"/>
+    </pattern>
+    <radialGradient id="wl-glow">
+      <stop stop-color="white"/><stop offset=".19" stop-color="#e6f6ff"/>
+      <stop offset=".24" stop-color="#8ecfff" stop-opacity=".75"/><stop offset="1" stop-color="#8ecfff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wl-rail" gradientUnits="userSpaceOnUse" x2="520">
+      <stop stop-color="#76bdee" stop-opacity="0"/><stop offset=".16" stop-color="#88caf5"/>
+      <stop offset=".46" stop-color="#88caf5"/><stop offset=".69" stop-color="#f4ae7f"/>
+      <stop offset=".86" stop-color="#f4ae7f"/><stop offset="1" stop-color="#f4ae7f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wl-trail" gradientUnits="userSpaceOnUse" x1="-84" x2="0">
+      <stop stop-color="#8ecfff" stop-opacity="0"/><stop offset="1" stop-color="#e0f4ff"/>
+    </linearGradient>
+    <path id="wl-warning" d="M0-9l9 16h-18zM0-3v4m0 3v.2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="wl-bytes" stroke-width="1.5">
+      <rect width="34" height="29" rx="4"/><rect x="40" width="34" height="29" rx="4"/>
+      <rect x="80" width="34" height="29" rx="4"/><rect x="120" width="34" height="29" rx="4"/>
+    </g>
+    <g id="wl-owner" fill="none">
+      <rect width="148" height="62" rx="9" fill="#1c2a39" stroke="#486883"/>
+      <path d="M119 15v-3a5 5 0 0 1 10 0v3m-12 0h14v11h-14zM124 20v2" stroke="#ffc096" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="520" height="264" fill="#141b26"/>
+  <rect width="520" height="264" fill="url(#wl-grid)" opacity=".68"/>
+  <rect width="520" height="42" fill="#1c2533"/>
+  <rect x="16" y="9" width="24" height="24" rx="6" fill="#285d8e"/>
+  <path d="m20 15 4 12h3l1-6 2 6h3l3-12h-3l-2 8-2-8h-2l-2 8-2-8Z" fill="white"/>
+  <g data-trace="memory">
+    <text x="50" y="27" font-family="system-ui,sans-serif" font-weight="500" fill="#e1e8f4">Memory replay</text>
+    <text x="501" y="26" text-anchor="end" font-size="14" fill="#afbed2">T1 · 37 events</text>
+    <g stroke="#36465a">
+      <path d="M0 164h120q8 0 16-8l20-20q8-8 16-8h102q8 0 16 8l20 20q8 8 16 8h194"/>
+      <path d="M0 130h120q8 0 16 8l20 20q8 8 16 8h102q8 0 16-8l20-20q8-8 16-8h194"/>
+    </g>
+    <path d="M0 147H520" stroke="url(#wl-rail)" stroke-width="2"/>
+    <g class="wl-events" font-size="17" fill="#dce6f4">
+      <g>
+        <path d="M102 147V119" stroke="#88caf5"/>
+        <rect x="19" y="60" width="166" height="59" rx="8" fill="#1c2a39" stroke="#486883"/>
+        <text x="33" y="83" fill="#99d2fa">08  C · Alloc</text>
+        <text x="33" y="106">malloc(…)</text>
+        <circle cx="102" cy="147" r="6" fill="#182434" stroke="#99d2fa" stroke-width="2"/>
+      </g>
+      <g>
+        <path d="M216 147v34" stroke="#88caf5"/>
+        <rect x="137" y="181" width="158" height="61" rx="8" fill="#1c2a39" stroke="#486883"/>
+        <text x="151" y="205" fill="#99d2fa">17  C · Free</text>
+        <text x="151" y="228">free(p);</text>
+        <circle cx="216" cy="147" r="6" fill="#182434" stroke="#99d2fa" stroke-width="2"/>
+      </g>
+      <g>
+        <path d="M396 147V119" stroke="#f4ae7f"/>
+        <rect x="259" y="60" width="242" height="59" rx="8" fill="#2b262a" stroke="#7a5547"/>
+        <text x="273" y="83" fill="#ffc096">20  Rust · Read</text>
+        <text x="273" y="106">read_volatile(h.ptr)</text>
+        <circle cx="396" cy="147" r="6" fill="#302932" stroke="#f4ae7f" stroke-width="2"/>
+      </g>
+    </g>
+    <g class="wl-signal" opacity="0">
+      <path d="M-84 147H0" stroke="url(#wl-trail)" stroke-width="2.5"/>
+      <circle cy="147" r="18" fill="url(#wl-glow)"/>
+    </g>
+    <g class="wl-finding" stroke="#ff9099">
+      <path d="M396 154v42" stroke-dasharray="3 4"/>
+      <path class="wl-evidence" d="M390 147H223" stroke-width="2"/>
+      <circle cx="216" cy="147" r="6" stroke-width="2" fill="#39232e"/>
+      <circle cx="396" cy="147" r="7" fill="#ff9099"/>
+      <circle class="wl-wave" cx="396" cy="147" r="10" opacity="0"/>
+      <rect x="259" y="60" width="242" height="59" rx="8" stroke-width="1.5"/>
+      <use href="#wl-warning" x="326" y="214"/>
+      <text x="344" y="219" stroke="none" fill="#ffabb3" font-family="system-ui,sans-serif" font-weight="500" font-size="18">Use after free</text>
+    </g>
+  </g>
+  <g data-trace="race" display="none">
+    <text x="50" y="27" font-family="system-ui,sans-serif" font-weight="500" fill="#e1e8f4">Thread replay</text>
+    <text x="501" y="26" text-anchor="end" font-size="14" fill="#afbed2">2 threads · 3,139 events</text>
+    <g class="wl-lanes" stroke-width="2">
+      <path d="M0 95H249C291 95 282 135 329 135" stroke="#88caf5"/>
+      <path d="M0 207H249C291 207 282 167 329 167" stroke="#f4ae7f"/>
+    </g>
+    <g class="wl-writer">
+      <rect x="17" y="62" width="232" height="66" rx="8" fill="#1c2a39" stroke="#486883"/>
+      <text x="30" y="88" fill="#99d2fa">T1  C · Write</text>
+      <text x="30" y="112" fill="#dce6f4">*slot = *slot + 1U;</text>
+    </g>
+    <g class="wl-reader">
+      <rect x="17" y="174" width="232" height="66" rx="8" fill="#2b262a" stroke="#7a5547"/>
+      <text x="30" y="200" fill="#ffc096">T2  Rust · Read</text>
+      <text x="30" y="224" fill="#dce6f4">value.read_volatile()</text>
+    </g>
+    <circle class="wl-write-dot" r="17" fill="url(#wl-glow)" opacity="0"/>
+    <circle class="wl-read-dot" r="17" fill="url(#wl-glow)" opacity="0"/>
+    <text x="406" y="77" text-anchor="middle" fill="#dce6f4">shared_counter</text>
+    <text y="101" text-anchor="middle" fill="#afbed2" font-size="14"><tspan x="346">+0</tspan><tspan x="386">+1</tspan><tspan x="426">+2</tspan><tspan x="466">+3</tspan></text>
+    <use class="wl-write-bytes" href="#wl-bytes" x="329" y="119" fill="#233b51" stroke="#88caf5"/>
+    <use class="wl-read-bytes" href="#wl-bytes" x="329" y="154" fill="#412e29" stroke="#f4ae7f"/>
+    <g class="wl-finding" stroke="#ff9099">
+      <rect x="321" y="111" width="170" height="80" rx="9" fill="#ff9099" fill-opacity=".08" stroke-width="1.5"/>
+      <use href="#wl-warning" x="362" y="219"/>
+      <text x="380" y="225" stroke="none" fill="#ffabb3" font-family="system-ui,sans-serif" font-weight="500" font-size="18">Data race</text>
+    </g>
+  </g>
+  <g data-trace="deadlock" display="none">
+    <text x="50" y="27" font-family="system-ui,sans-serif" font-weight="500" fill="#e1e8f4">Mutex replay</text>
+    <text x="501" y="26" text-anchor="end" font-size="14" fill="#afbed2">3 blocked · 138 events</text>
+    <g font-size="17" fill="#dce6f4">
+      <g transform="translate(20 65)">
+        <use href="#wl-owner"/>
+        <text x="15" y="25" fill="#99d2fa">T2</text>
+        <text x="15" y="48">Holds ALPHA</text>
+      </g>
+      <g transform="translate(352 65)">
+        <use href="#wl-owner"/>
+        <text x="15" y="25" fill="#99d2fa">T3</text>
+        <text x="15" y="48">Holds BETA</text>
+      </g>
+      <g transform="translate(186 182)">
+        <use href="#wl-owner"/>
+        <text x="15" y="25" fill="#99d2fa">T4</text>
+        <text x="15" y="48">Holds GAMMA</text>
+      </g>
+    </g>
+    <text x="260" y="84" fill="#afbed2" text-anchor="middle">waits for</text>
+    <g class="wl-waits" stroke="#ff9099" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path pathLength="1" d="M176 96H342l-9-7 9 7-9 7"/>
+      <path pathLength="1" d="M426 135v54q0 24-24 24h-60l9-7-9 7 9 7"/>
+      <path pathLength="1" d="M178 213h-60q-24 0-24-24v-54l-7 9 7-9 7 9"/>
+    </g>
+    <g class="wl-finding" stroke="#ff9099">
+      <use href="#wl-warning" x="185" y="150"/>
+      <text x="204" y="156" stroke="none" fill="#ffabb3" font-family="system-ui,sans-serif" font-weight="500" font-size="18">Mutex deadlock</text>
+    </g>
+  </g>
+</svg>

@@ -5,7 +5,7 @@ export function renderNotificationPreview() {
     `<article class="notification-item"><span class="notification-app-icon notification-app-icon--mail" aria-hidden="true">↗</span><div><p><strong>Desktop</strong><span>2m</span></p><h4>Screenshot saved</h4><p>Pictures/Screenshots</p></div></article>`,
   ];
   return `<section class="notification-preview" data-notification-preview aria-label="UnixNotis interface demo">
-    <div class="notification-preview-top"><span><i aria-hidden="true"></i> UnixNotis</span><span>INTERFACE DEMO</span></div>
+    <div class="notification-preview-top"><span><i aria-hidden="true"></i> UnixNotis</span><span>Interface demo</span></div>
     <div class="notification-preview-heading"><strong>Control center</strong><span>Wayland / GTK4</span></div>
     <noscript><p class="nojs-note nojs-feature-note">no javascript, so this is a still preview. the actual app is on GitHub.</p></noscript>
     <button class="notification-quiet" type="button" data-quiet-toggle aria-pressed="false" disabled><span>Do not disturb</span><span class="notification-switch"><span data-quiet-label>Off</span><i aria-hidden="true"></i></span></button>
