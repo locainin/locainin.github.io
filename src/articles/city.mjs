@@ -2,39 +2,6 @@ import plan from './city.json';
 import { advance, HALF_CYCLE, signal } from './traffic.mjs';
 
 const { streets, avenues, boulevard, size, width, height, angle } = plan;
-const lanes = [];
-const junctions = [];
-for (const [row, y] of avenues.entries()) {
-  for (const [column, x] of streets.entries()) {
-    // Stagger adjacent lights so traffic flows across the district in waves
-    junctions.push({ x, y, phase: column * 9 + row * 11 });
-  }
-}
-
-function addRoad(center, vertical) {
-  const length = size[vertical ? 1 : 0];
-  const main = !vertical && center === boulevard;
-  const offsets = main ? [14, 39] : [16];
-  for (const direction of [-1, 1]) {
-    const crossings = junctions.filter(j => (vertical ? j.x : j.y) === center).map(j => {
-      const distance = vertical ? j.y : j.x;
-      const half = vertical && j.y === boulevard ? 54 : 34;
-      return {
-        stop: (direction > 0 ? distance : length - distance) - half - 36,
-        phase: j.phase + (vertical ? HALF_CYCLE : 0),
-      };
-    }).sort((a, b) => a.stop - b.stop);
-    for (const offset of offsets) {
-      const cars = [];
-      // Quieter side streets feed a slightly faster, busier boulevard
-      const speed = (main ? 46 : 38) + (lanes.length * 7) % 8;
-      for (let position = length - center % speed; position > 0; position -= (main ? 110 : 156) + Math.random() * 168) {
-        cars.push({ position, speed, vehicle: vehicles[Math.floor(Math.random() * vehicles.length)] });
-      }
-      lanes.push({ center, vertical, length, direction, offset, crossings, speed, cars });
-    }
-  }
-}
 
 // Paint halos once instead of blurring hundreds of small lights on each frame
 function sprite(paint) {
@@ -78,26 +45,67 @@ function vehicle(color, length) {
   return { cruise: paint(false), brake: paint(true) };
 }
 
-const vehicles = [
-  vehicle('#9696a4', 10), vehicle('#49516b', 9), vehicle('#73515b', 10),
-  vehicle('#394359', 11), vehicle('#808290', 14), vehicle('#646677', 9),
-];
-streets.forEach(x => addRoad(x, true));
-avenues.forEach(y => addRoad(y, false));
+function createScene() {
+  const lanes = [];
+  const junctions = [];
+  for (const [row, y] of avenues.entries()) {
+    for (const [column, x] of streets.entries()) {
+      // Stagger adjacent lights so traffic flows across the district in waves
+      junctions.push({ x, y, phase: column * 9 + row * 11 });
+    }
+  }
 
-const lamps = {};
-for (const [name, color] of Object.entries({ green: '#53ffbd', amber: '#ffb241', red: '#ff4236' })) {
-  lamps[name] = sprite(brush => {
-    brush.shadowBlur = 10;
-    brush.shadowColor = brush.fillStyle = color;
-    brush.beginPath();
-    brush.arc(0, 0, 6, 0, 2 * Math.PI);
-    brush.fill();
-    brush.fill();
-  });
+  function addRoad(center, vertical) {
+    const length = size[vertical ? 1 : 0];
+    const main = !vertical && center === boulevard;
+    const offsets = main ? [14, 39] : [16];
+    for (const direction of [-1, 1]) {
+      const crossings = junctions.filter(j => (vertical ? j.x : j.y) === center).map(j => {
+        const distance = vertical ? j.y : j.x;
+        const half = vertical && j.y === boulevard ? 54 : 34;
+        return {
+          stop: (direction > 0 ? distance : length - distance) - half - 36,
+          phase: j.phase + (vertical ? HALF_CYCLE : 0),
+        };
+      }).sort((a, b) => a.stop - b.stop);
+      for (const offset of offsets) {
+        const cars = [];
+        // Quieter side streets feed a slightly faster, busier boulevard
+        const speed = (main ? 46 : 38) + (lanes.length * 7) % 8;
+        for (let position = length - center % speed; position > 0; position -= (main ? 110 : 156) + Math.random() * 168) {
+          cars.push({ position, speed, vehicle: vehicles[Math.floor(Math.random() * vehicles.length)] });
+        }
+        lanes.push({ center, vertical, length, direction, offset, crossings, speed, cars });
+      }
+    }
+  }
+
+  const vehicles = [
+    vehicle('#9696a4', 10), vehicle('#49516b', 9), vehicle('#73515b', 10),
+    vehicle('#394359', 11), vehicle('#808290', 14), vehicle('#646677', 9),
+  ];
+  streets.forEach(x => addRoad(x, true));
+  avenues.forEach(y => addRoad(y, false));
+
+  const lamps = {};
+  for (const [name, color] of Object.entries({ green: '#53ffbd', amber: '#ffb241', red: '#ff4236' })) {
+    lamps[name] = sprite(brush => {
+      brush.shadowBlur = 10;
+      brush.shadowColor = brush.fillStyle = color;
+      brush.beginPath();
+      brush.arc(0, 0, 6, 0, 2 * Math.PI);
+      brush.fill();
+      brush.fill();
+    });
+  }
+  return { lanes, junctions, lamps };
 }
 
-function start(canvas, ctx) {
+function start(canvas) {
+  let ctx;
+  let scene;
+  let viewport;
+  let signals;
   let seconds = 0;
   let frame;
   let last;
@@ -111,17 +119,23 @@ function start(canvas, ctx) {
     ctx.scale(canvas.width / width, canvas.height / height);
     ctx.rotate(-angle * Math.PI / 180);
     ctx.translate(-size[0] / 2, -size[1] / 2);
-    for (const lane of lanes) {
+    for (const lane of scene.lanes) {
+      const across = lane.center + lane.direction * lane.offset * (lane.vertical ? -1 : 1);
       ctx.save();
       if (lane.vertical) ctx.rotate(Math.PI / 2);
       ctx.translate(lane.direction > 0 ? 0 : lane.length, lane.vertical ? -lane.center : lane.center);
       ctx.scale(lane.direction, lane.direction);
       for (const car of lane.cars) {
+        const along = lane.direction > 0 ? car.position : lane.length - car.position;
+        // Allow for the full diagonal reach of a rotated 64 by 40 sprite
+        const inView = lane.vertical ? viewport(across, along, 40) : viewport(along, across, 40);
+        if (!inView) continue;
         ctx.drawImage(car.braking ? car.vehicle.brake : car.vehicle.cruise, car.position - 32, lane.offset - 20);
       }
       ctx.restore();
     }
-    for (const { x, y, phase } of junctions) {
+    const { lamps } = scene;
+    for (const { x, y, phase } of signals) {
       const edge = y === boulevard ? 61 : 41;
       for (const side of [-1, 1]) {
         ctx.drawImage(lamps[signal(seconds + phase)], x - side * 48 - 32, y + side * edge - 20);
@@ -132,7 +146,7 @@ function start(canvas, ctx) {
 
   function step(dt) {
     seconds += dt;
-    for (const lane of lanes) advance(lane, seconds, dt);
+    for (const lane of scene.lanes) advance(lane, seconds, dt);
   }
 
   function tick(now) {
@@ -148,37 +162,67 @@ function start(canvas, ctx) {
     frame = requestAnimationFrame(tick);
   }
 
+  const list = document.querySelector('.writing-archive');
+  const city = canvas.parentElement;
+  const resize = new ResizeObserver(layout);
+
+  function layout() {
+    const bounds = city.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    // Anchor the fade to the last row even after wrapping, font swaps or new articles
+    const overlap = Math.max(0, list.getBoundingClientRect().bottom - bounds.top);
+    city.style.setProperty('--clear', `${100 * overlap / bounds.height}%`);
+    const scale = Math.min(1, devicePixelRatio * Math.max(canvas.clientWidth / width, canvas.clientHeight / height));
+    const w = Math.round(width * scale);
+    const h = Math.round(height * scale);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+
+    // Match the CSS cover crop in plan coordinates, including the portrait focus
+    const cover = Math.max(bounds.width / width, bounds.height / height);
+    const focus = parseFloat(getComputedStyle(city).getPropertyValue('--focus')) / 100;
+    const left = (width - bounds.width / cover) * focus - width / 2;
+    const right = left + bounds.width / cover;
+    const bottom = bounds.height / cover / 2;
+    const top = overlap / cover - bottom;
+    const cos = Math.cos(angle * Math.PI / 180);
+    const sin = Math.sin(angle * Math.PI / 180);
+    const firstLayout = !viewport;
+    viewport = (x, y, margin) => {
+      const dx = x - size[0] / 2;
+      const dy = y - size[1] / 2;
+      const u = cos * dx + sin * dy;
+      const v = cos * dy - sin * dx;
+      return u >= left - margin && u <= right + margin && v >= top - margin && v <= bottom + margin;
+    };
+    // Include all four lamp halos even when the junction center is outside the crop
+    signals = scene.junctions.filter(j => viewport(j.x, j.y, 120));
+    draw();
+    if (firstLayout) update();
+  }
+
   function update() {
     cancelAnimationFrame(frame);
     if (!visible || document.hidden) return;
-    draw();
-    if (!reduced.matches) {
+    if (!scene) {
+      ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      scene = createScene();
+      // Form queues only once, when the city first enters view
+      for (let i = 0; i < 400; i++) step(.05);
+      resize.observe(canvas);
+      resize.observe(list);
+    }
+    if (viewport && !reduced.matches) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
   }
 
-  // Start with queues already formed, including the still reduced-motion view
-  for (let i = 0; i < 400; i++) step(.05);
-  const list = document.querySelector('.writing-archive');
-  const city = canvas.parentElement;
-  const resize = new ResizeObserver(() => {
-    const scale = Math.min(1, devicePixelRatio * Math.max(canvas.clientWidth / width, canvas.clientHeight / height));
-    if (!scale) return;
-    // Anchor the fade to the last row even after wrapping, font swaps or new articles
-    const bounds = city.getBoundingClientRect();
-    const overlap = Math.max(0, list.getBoundingClientRect().bottom - bounds.top);
-    city.style.setProperty('--clear', `${100 * overlap / bounds.height}%`);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    draw();
-  });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     update();
   });
-  resize.observe(canvas);
-  resize.observe(list);
   observer.observe(canvas);
   document.addEventListener('visibilitychange', update);
   reduced.addEventListener('change', update);
@@ -191,6 +235,4 @@ function start(canvas, ctx) {
   });
 }
 
-const canvas = document.querySelector('.archive-city canvas');
-const context = canvas.getContext('2d');
-if (context) start(canvas, context);
+start(document.querySelector('.archive-city canvas'));

@@ -11,8 +11,11 @@ export function signal(seconds) {
 export function advance(lane, seconds, dt) {
   // Cars are ordered front to back in the direction of travel
   let lead;
+  // Each following car can only be approaching the same stop or an earlier one
+  let next = lane.crossings.length;
   for (const car of lane.cars) {
-    const crossing = lane.crossings.find(cross => cross.stop >= car.position);
+    while (next > 0 && lane.crossings[next - 1].stop >= car.position) next--;
+    const crossing = lane.crossings[next];
     let gap = Infinity;
     const speed = car.speed;
     if (crossing) {
