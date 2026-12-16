@@ -1,0 +1,196 @@
+import plan from './city.json';
+import { advance, HALF_CYCLE, signal } from './traffic.mjs';
+
+const { streets, avenues, boulevard, size, width, height, angle } = plan;
+const lanes = [];
+const junctions = [];
+for (const [row, y] of avenues.entries()) {
+  for (const [column, x] of streets.entries()) {
+    // Stagger adjacent lights so traffic flows across the district in waves
+    junctions.push({ x, y, phase: column * 9 + row * 11 });
+  }
+}
+
+function addRoad(center, vertical) {
+  const length = size[vertical ? 1 : 0];
+  const main = !vertical && center === boulevard;
+  const offsets = main ? [14, 39] : [16];
+  for (const direction of [-1, 1]) {
+    const crossings = junctions.filter(j => (vertical ? j.x : j.y) === center).map(j => {
+      const distance = vertical ? j.y : j.x;
+      const half = vertical && j.y === boulevard ? 54 : 34;
+      return {
+        stop: (direction > 0 ? distance : length - distance) - half - 36,
+        phase: j.phase + (vertical ? HALF_CYCLE : 0),
+      };
+    }).sort((a, b) => a.stop - b.stop);
+    for (const offset of offsets) {
+      const cars = [];
+      // Quieter side streets feed a slightly faster, busier boulevard
+      const speed = (main ? 46 : 38) + (lanes.length * 7) % 8;
+      for (let position = length - center % speed; position > 0; position -= (main ? 110 : 156) + Math.random() * 168) {
+        cars.push({ position, speed, vehicle: vehicles[Math.floor(Math.random() * vehicles.length)] });
+      }
+      lanes.push({ center, vertical, length, direction, offset, crossings, speed, cars });
+    }
+  }
+}
+
+// Paint halos once instead of blurring hundreds of small lights on each frame
+function sprite(paint) {
+  const image = document.createElement('canvas');
+  image.width = 64;
+  image.height = 40;
+  const brush = image.getContext('2d');
+  brush.translate(32, 20);
+  paint(brush);
+  return image;
+}
+
+// Keep headlights on and brighten only the rear lamps under braking
+function vehicle(color, length) {
+  function paint(braking) {
+    return sprite(brush => {
+      brush.fillStyle = color;
+      brush.fillRect(-length, -5, length * 2, 10);
+      brush.fillStyle = '#13182b';
+      brush.fillRect(length - 7, -4, 4, 8);
+      brush.fillRect(2 - length, -4, 3, 8);
+      const beam = brush.createLinearGradient(length, 0, 32, 0);
+      beam.addColorStop(0, '#ffe5b553');
+      beam.addColorStop(1, '#ffe5b500');
+      brush.fillStyle = beam;
+      brush.beginPath();
+      brush.moveTo(length, -5);
+      brush.lineTo(32, -10);
+      brush.lineTo(32, 10);
+      brush.lineTo(length, 5);
+      brush.fill();
+      brush.shadowBlur = 6;
+      for (const y of [-5, 1]) {
+        brush.shadowColor = brush.fillStyle = '#ffebc4';
+        brush.fillRect(length - 1, y, 4, 4);
+        brush.shadowColor = brush.fillStyle = braking ? '#ff4836' : '#ae3932';
+        brush.fillRect(-length - 1, y, braking ? 5 : 3, 4);
+      }
+    });
+  }
+  return { cruise: paint(false), brake: paint(true) };
+}
+
+const vehicles = [
+  vehicle('#9696a4', 10), vehicle('#49516b', 9), vehicle('#73515b', 10),
+  vehicle('#394359', 11), vehicle('#808290', 14), vehicle('#646677', 9),
+];
+streets.forEach(x => addRoad(x, true));
+avenues.forEach(y => addRoad(y, false));
+
+const lamps = {};
+for (const [name, color] of Object.entries({ green: '#53ffbd', amber: '#ffb241', red: '#ff4236' })) {
+  lamps[name] = sprite(brush => {
+    brush.shadowBlur = 10;
+    brush.shadowColor = brush.fillStyle = color;
+    brush.beginPath();
+    brush.arc(0, 0, 6, 0, 2 * Math.PI);
+    brush.fill();
+    brush.fill();
+  });
+}
+
+function start(canvas, ctx) {
+  let seconds = 0;
+  let frame;
+  let last;
+  let visible = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function draw() {
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(canvas.width / width, canvas.height / height);
+    ctx.rotate(-angle * Math.PI / 180);
+    ctx.translate(-size[0] / 2, -size[1] / 2);
+    for (const lane of lanes) {
+      ctx.save();
+      if (lane.vertical) ctx.rotate(Math.PI / 2);
+      ctx.translate(lane.direction > 0 ? 0 : lane.length, lane.vertical ? -lane.center : lane.center);
+      ctx.scale(lane.direction, lane.direction);
+      for (const car of lane.cars) {
+        ctx.drawImage(car.braking ? car.vehicle.brake : car.vehicle.cruise, car.position - 32, lane.offset - 20);
+      }
+      ctx.restore();
+    }
+    for (const { x, y, phase } of junctions) {
+      const edge = y === boulevard ? 61 : 41;
+      for (const side of [-1, 1]) {
+        ctx.drawImage(lamps[signal(seconds + phase)], x - side * 48 - 32, y + side * edge - 20);
+        ctx.drawImage(lamps[signal(seconds + phase + HALF_CYCLE)], x - side * 41 - 32, y - side * edge - 20);
+      }
+    }
+  }
+
+  function step(dt) {
+    seconds += dt;
+    for (const lane of lanes) advance(lane, seconds, dt);
+  }
+
+  function tick(now) {
+    // Carry fractional frame time forward on displays that do not divide evenly into 30 fps
+    const interval = 1000 / 30;
+    const elapsed = Math.min(now - last, 100);
+    if (elapsed >= interval) {
+      const steps = Math.floor(elapsed / interval);
+      for (let i = 0; i < steps; i++) step(1 / 30);
+      last = now - (elapsed - steps * interval);
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function update() {
+    cancelAnimationFrame(frame);
+    if (!visible || document.hidden) return;
+    draw();
+    if (!reduced.matches) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  // Start with queues already formed, including the still reduced-motion view
+  for (let i = 0; i < 400; i++) step(.05);
+  const list = document.querySelector('.writing-archive');
+  const city = canvas.parentElement;
+  const resize = new ResizeObserver(() => {
+    const scale = Math.min(1, devicePixelRatio * Math.max(canvas.clientWidth / width, canvas.clientHeight / height));
+    if (!scale) return;
+    // Anchor the fade to the last row even after wrapping, font swaps or new articles
+    const bounds = city.getBoundingClientRect();
+    const overlap = Math.max(0, list.getBoundingClientRect().bottom - bounds.top);
+    city.style.setProperty('--clear', `${100 * overlap / bounds.height}%`);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    draw();
+  });
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  });
+  resize.observe(canvas);
+  resize.observe(list);
+  observer.observe(canvas);
+  document.addEventListener('visibilitychange', update);
+  reduced.addEventListener('change', update);
+  if (import.meta.hot) import.meta.hot.dispose(() => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    resize.disconnect();
+    document.removeEventListener('visibilitychange', update);
+    reduced.removeEventListener('change', update);
+  });
+}
+
+const canvas = document.querySelector('.archive-city canvas');
+const context = canvas.getContext('2d');
+if (context) start(canvas, context);

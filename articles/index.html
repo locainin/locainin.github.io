@@ -12,13 +12,20 @@
   <link rel="stylesheet" href="../assets/css/archive.css">
   <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/geist-serif-heart.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="../assets/js/motion.js"></script>
+  <script type="module" src="../src/articles/city.mjs"></script>
   <!-- theme-init -->
 </head>
 <body class="reading-page writing-archive-page">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="head-stars" aria-hidden="true">
+    <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+    <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+  </div>
   <!-- shared-header -->
   <main id="main" class="shell writing-archive-shell">
     <header class="writing-hero">
+      <div class="archive-sky" aria-hidden="true"><div class="clouds"></div></div>
       <div>
         <h1>Articles</h1>
         <p class="archive-deck">&amp; other tangents.</p>
@@ -37,6 +44,10 @@
     </section>
   </main>
   <footer class="site-footer shell"><span>© 2026 locainin <span class="footer-aside">/ still figuring things out</span></span><a class="back-top" href="#main">Back to top <span aria-hidden="true">↑</span></a></footer>
+  <div class="archive-city" aria-hidden="true">
+    <canvas></canvas>
+    <div class="clouds"></div>
+  </div>
   <script type="module" src="../src/media/main.mjs"></script>
 </body>
 </html>

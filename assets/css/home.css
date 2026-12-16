@@ -1,3 +1,5 @@
+@import './clouds.css';
+
 /* The sky cools the edges of the paper and warms toward the footer */
 :root {
   --mist: #79729f48;
@@ -49,7 +51,6 @@
 }
 .meteor { position: absolute; inset: 90px 0 auto; height: 104px; }
 @media (prefers-reduced-motion: no-preference) {
-  .clouds.is-visible { animation: cloud-drift 28s ease-in-out infinite alternate; }
   [data-theme="dark"] .meteor.is-visible::after {
     content: ''; position: absolute; left: 0; top: 0; width: 136px; height: 6px;
     background: radial-gradient(circle at 3px, var(--meteor) 1px, transparent 3px),
@@ -57,7 +58,6 @@
     transform-origin: left center; opacity: 0;
     animation: meteor 8s linear .45s infinite;
   }
-  @keyframes cloud-drift { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
   @keyframes meteor {
     0% { transform: translate(340px, 0) rotate(-14deg) scaleX(.15); }
     4%, 12% { opacity: 1; }

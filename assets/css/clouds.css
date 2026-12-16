@@ -1,0 +1,6 @@
+@media (prefers-reduced-motion: no-preference) {
+  .clouds.is-visible, .writing-archive-page .clouds { animation: cloud-drift var(--drift-time, 28s) ease-in-out infinite alternate; }
+  /* Preserve the cloud position when either bank leaves the viewport */
+  .writing-archive-page .clouds:not(.is-visible) { animation-play-state: paused; }
+  @keyframes cloud-drift { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+}
