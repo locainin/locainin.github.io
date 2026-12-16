@@ -104,7 +104,7 @@ function createScene() {
 function start(canvas) {
   let ctx;
   let scene;
-  let viewport;
+  let camera;
   let signals;
   let seconds = 0;
   let frame;
@@ -112,34 +112,35 @@ function start(canvas) {
   let visible = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Test the center plus the full rotated sprite radius against the unmasked crop
+  let fadeStart;
+  let scale;
+  function inFrame(matrix, x, y, radius) {
+    const u = matrix.a * x + matrix.c * y + matrix.e;
+    const v = matrix.b * x + matrix.d * y + matrix.f;
+    const pad = radius * scale;
+    return u >= -pad && u <= canvas.width + pad && v >= fadeStart - pad && v <= canvas.height + pad;
+  }
+
   function draw() {
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.scale(canvas.width / width, canvas.height / height);
-    ctx.rotate(-angle * Math.PI / 180);
-    ctx.translate(-size[0] / 2, -size[1] / 2);
     for (const lane of scene.lanes) {
-      const across = lane.center + lane.direction * lane.offset * (lane.vertical ? -1 : 1);
-      ctx.save();
-      if (lane.vertical) ctx.rotate(Math.PI / 2);
-      ctx.translate(lane.direction > 0 ? 0 : lane.length, lane.vertical ? -lane.center : lane.center);
-      ctx.scale(lane.direction, lane.direction);
+      ctx.setTransform(lane.transform);
       for (const car of lane.cars) {
-        const along = lane.direction > 0 ? car.position : lane.length - car.position;
-        // Allow for the full diagonal reach of a rotated 64 by 40 sprite
-        const inView = lane.vertical ? viewport(across, along, 40) : viewport(along, across, 40);
-        if (!inView) continue;
+        if (!inFrame(lane.transform, car.position, lane.offset, 40)) continue;
         ctx.drawImage(car.braking ? car.vehicle.brake : car.vehicle.cruise, car.position - 32, lane.offset - 20);
       }
-      ctx.restore();
     }
+    ctx.setTransform(camera);
     const { lamps } = scene;
     for (const { x, y, phase } of signals) {
       const edge = y === boulevard ? 61 : 41;
-      for (const side of [-1, 1]) {
-        ctx.drawImage(lamps[signal(seconds + phase)], x - side * 48 - 32, y + side * edge - 20);
-        ctx.drawImage(lamps[signal(seconds + phase + HALF_CYCLE)], x - side * 41 - 32, y - side * edge - 20);
+      const horizontal = lamps[signal(seconds + phase)];
+      const vertical = lamps[signal(seconds + phase + HALF_CYCLE)];
+      for (let side = -1; side <= 1; side += 2) {
+        ctx.drawImage(horizontal, x - side * 48 - 32, y + side * edge - 20);
+        ctx.drawImage(vertical, x - side * 41 - 32, y - side * edge - 20);
       }
     }
   }
@@ -168,35 +169,42 @@ function start(canvas) {
 
   function layout() {
     const bounds = city.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    if (!bounds.width || !bounds.height) {
+      // Light mode hides the city. Retain the simulation but release its large bitmap
+      canvas.width = canvas.height = 0;
+      return;
+    }
     // Anchor the fade to the last row even after wrapping, font swaps or new articles
     const overlap = Math.max(0, list.getBoundingClientRect().bottom - bounds.top);
     city.style.setProperty('--clear', `${100 * overlap / bounds.height}%`);
-    const scale = Math.min(1, devicePixelRatio * Math.max(canvas.clientWidth / width, canvas.clientHeight / height));
-    const w = Math.round(width * scale);
-    const h = Math.round(height * scale);
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
-
-    // Match the CSS cover crop in plan coordinates, including the portrait focus
+    // Match the background's cover scale and focus without allocating the hidden panorama
     const cover = Math.max(bounds.width / width, bounds.height / height);
     const focus = parseFloat(getComputedStyle(city).getPropertyValue('--focus')) / 100;
-    const left = (width - bounds.width / cover) * focus - width / 2;
-    const right = left + bounds.width / cover;
-    const bottom = bounds.height / cover / 2;
-    const top = overlap / cover - bottom;
-    const cos = Math.cos(angle * Math.PI / 180);
-    const sin = Math.sin(angle * Math.PI / 180);
-    const firstLayout = !viewport;
-    viewport = (x, y, margin) => {
-      const dx = x - size[0] / 2;
-      const dy = y - size[1] / 2;
-      const u = cos * dx + sin * dy;
-      const v = cos * dy - sin * dx;
-      return u >= left - margin && u <= right + margin && v >= top - margin && v <= bottom + margin;
-    };
-    // Include all four lamp halos even when the junction center is outside the crop
-    signals = scene.junctions.filter(j => viewport(j.x, j.y, 120));
+    const density = Math.min(devicePixelRatio, 1 / cover);
+    const w = Math.round(bounds.width * density);
+    const h = Math.round(bounds.height * density);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    scale = cover * density;
+    fadeStart = overlap * density;
+    const firstLayout = !camera;
+    ctx.resetTransform();
+    ctx.translate(width * scale / 2 + (w - width * scale) * focus, h / 2);
+    ctx.scale(scale, scale);
+    ctx.rotate(-angle * Math.PI / 180);
+    ctx.translate(-size[0] / 2, -size[1] / 2);
+    camera = ctx.getTransform();
+
+    // Cache lane transforms until the camera changes, leaving only the cars to move
+    for (const lane of scene.lanes) {
+      ctx.setTransform(camera);
+      if (lane.vertical) ctx.rotate(Math.PI / 2);
+      ctx.translate(lane.direction > 0 ? 0 : lane.length, lane.vertical ? -lane.center : lane.center);
+      ctx.scale(lane.direction, lane.direction);
+      lane.transform = ctx.getTransform();
+    }
+    // Include all four lamp halos when a junction straddles the crop
+    signals = scene.junctions.filter(j => inFrame(camera, j.x, j.y, 120));
     draw();
     if (firstLayout) update();
   }
@@ -210,10 +218,10 @@ function start(canvas) {
       scene = createScene();
       // Form queues only once, when the city first enters view
       for (let i = 0; i < 400; i++) step(.05);
-      resize.observe(canvas);
+      resize.observe(city);
       resize.observe(list);
     }
-    if (viewport && !reduced.matches) {
+    if (camera && !reduced.matches) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
