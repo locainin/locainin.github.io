@@ -1,6 +1,6 @@
 # locainin / software & notes
 
-A personal site with an animated zsh-style introduction, a personal media corner, article previews, a writing archive, and a project gallery. The terminal uses Ripple 0.4.7; Vite 8.3.5 builds the site into static files for GitHub Pages. Bun installs the pinned dependencies from `bun.lock` and runs package scripts; Node.js 22.12 or newer is required by Vite. There is no server runtime to deploy.
+A personal site with an animated zsh-style introduction, a personal media corner, article previews, a writing archive, and a project gallery. The terminal uses Ripple 0.4.7; Vite 8.3.7 builds the site into static files for GitHub Pages. Bun installs the pinned dependencies from `bun.lock` and runs package scripts; Node.js 22.12 or newer is required by Vite. There is no server runtime to deploy.
 
 ## Local development
 
