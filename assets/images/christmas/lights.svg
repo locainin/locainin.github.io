@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 104">
+  <defs>
+    <radialGradient id="bloom"><stop stop-color="white"/><stop offset=".23" stop-color="white" stop-opacity=".98"/><stop offset=".42" stop-color="white" stop-opacity=".55"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="falloff"><circle r="13" fill="url(#bloom)"/></mask>
+    <g id="bulb"><circle r="13" mask="url(#falloff)"/><circle r="3.1" fill="#fffde5"/><circle r="1.8" fill="white"/></g>
+  </defs>
+  <g fill="#ffce52"><use href="#bulb" x="27" y="31"/><use href="#bulb" x="104" y="53"/><use href="#bulb" x="182" y="76"/><use href="#bulb" x="276" y="66"/><use href="#bulb" x="379" y="43"/></g>
+  <g fill="#60eaff"><use href="#bulb" x="44" y="45"/><use href="#bulb" x="142" y="68"/><use href="#bulb" x="240" y="72"/><use href="#bulb" x="337" y="52"/></g>
+  <g fill="#75ff47"><use href="#bulb" x="84" y="54"/><use href="#bulb" x="208" y="68"/><use href="#bulb" x="310" y="70"/><use href="#bulb" x="416" y="33"/></g>
+  <g fill="#ff4636"><use href="#bulb" x="65" y="40"/><use href="#bulb" x="165" y="65"/><use href="#bulb" x="255" y="78"/><use href="#bulb" x="361" y="58"/></g>
+  <g fill="#ffedbe"><use href="#bulb" x="126" y="70"/><use href="#bulb" x="295" y="60"/><use href="#bulb" x="396" y="48"/></g>
+</svg>

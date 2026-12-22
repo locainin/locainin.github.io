@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -4 72 118">
+  <defs>
+    <path id="cane" d="M-25 28C-27-2 20 0 17 28L8 103"/>
+    <linearGradient id="candy" x2="1" y2=".1"><stop stop-color="#a9072c"/><stop offset=".58" stop-color="#ff524c"/><stop offset="1" stop-color="#bf0d2d"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-width="14">
+    <use href="#cane" stroke="url(#candy)" stroke-linecap="round"/>
+    <use href="#cane" stroke="#ffeeda" stroke-dasharray="8 9"/>
+    <use href="#cane" transform="translate(-3 -1)" stroke="white" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <path d="m13 51-19 27-1-11-11 2 26-22 12-2 14 28-11-4-4 8Z" fill="#a50928"/>
+  <path d="M11 42Q-14 14-14 42T11 51Q33 73 33 48T11 42Z" fill="#df1733" stroke="#ff6960"/>
+  <path d="M11 46Q-12 29-9 44L11 49Q29 62 29 49Z" fill="#7e0921"/>
+  <circle cx="11" cy="47" r="7" fill="#f0ac3f"/><circle cx="9" cy="45" r="3" fill="#ffec97"/>
+</svg>

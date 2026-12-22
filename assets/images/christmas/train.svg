@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 112">
+  <defs>
+    <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7460"/><stop offset=".38" stop-color="#ca2f31"/><stop offset="1" stop-color="#76162e"/></linearGradient>
+    <linearGradient id="fir" x2="0" y2="1"><stop stop-color="#5aaf93"/><stop offset=".42" stop-color="#177262"/><stop offset="1" stop-color="#083e3c"/></linearGradient>
+    <radialGradient id="lantern"><stop stop-color="#fff"/><stop offset=".23" stop-color="#ffdd83"/><stop offset="1" stop-color="#ffad39" stop-opacity="0"/></radialGradient>
+    <g id="wheel" stroke="#efb85a">
+      <circle r="12" fill="#152536" stroke-width="3"/><path d="M-9 0H9M0-9V9M-6-6 6 6M6-6-6 6" stroke-width="2"/>
+      <circle r="4" fill="#b73230"/>
+    </g>
+    <g id="wagon">
+      <path d="M0 64H101V92H0Z" fill="url(#fir)" stroke="#eead55" stroke-width="2"/>
+      <path d="M4 71H97M4 85H97" stroke="#ffdb8f"/>
+      <use href="#wheel" x="20" y="97"/><use href="#wheel" x="81" y="97"/>
+    </g>
+    <g id="present">
+      <path d="M-16-28H16V0H-16Z" fill="currentColor"/>
+      <path d="M0 0V-28M-16-21H16" stroke="#ffd676" stroke-width="5"/>
+      <path d="M0-27C-24-38-9-45 0-27C21-39 8-45 0-27Z" stroke="#ffc060" fill="none" stroke-width="3"/>
+    </g>
+    <path id="tree" d="M0-64-14-39H-9L-20-21H-14L-28 0H28L14-21H20L9-39H14Z" fill="#186455" stroke="#83bd9d" stroke-width="2"/>
+  </defs>
+  <path d="M20 85H449" fill="none" stroke="#a16d3a" stroke-width="6"/>
+  <use href="#present" transform="translate(20 64) rotate(-7)" color="#c12a30"/><use href="#present" transform="translate(53 64) scale(.9 1.4)" color="#32819a"/><use href="#present" transform="translate(85 64) rotate(9)" color="#c32f45"/>
+  <use href="#wagon" x="2"/>
+  <use href="#tree" transform="translate(149 65) scale(.81)"/><use href="#tree" transform="translate(184 64)"/>
+  <use href="#wagon" x="120"/>
+  <use href="#present" transform="translate(251 70) scale(1.3)" color="#da4540"/><use href="#present" transform="translate(299 70) rotate(5) scale(1.45)" color="#c59346"/>
+  <path d="M237 67H326V91H237Z" fill="url(#red)" stroke="#ffc65f" stroke-width="2"/>
+  <use href="#wheel" x="255" y="97"/><use href="#wheel" x="310" y="97"/>
+  <path d="M342 33H394V86H342Z" fill="url(#red)" stroke="#f9b451" stroke-width="2"/>
+  <path d="M335 28H401V36H335Z" fill="#144344" stroke="#e3b255" stroke-width="2"/>
+  <path d="M350 44h14v19h-14ZM372 44h14v19h-14Z" fill="#ffe092"/>
+  <path d="M414 53V41H422V53M436 55V36L431 26H455L449 36V55" fill="#193947" stroke="#d79142" stroke-width="3"/>
+  <path d="M392 51H449Q465 51 465 67T449 83H392Z" fill="url(#fir)" stroke="#f7c66b" stroke-width="2"/>
+  <path d="M406 52V82M438 52V82M340 84H463L475 99H456" fill="none" stroke="#fbd079" stroke-width="4"/>
+  <circle cx="464" cy="66" r="16" fill="url(#lantern)"/>
+  <use href="#wheel" transform="translate(367 91) scale(1.5)"/><use href="#wheel" x="409" y="97"/><use href="#wheel" x="445" y="97"/>
+  <path d="M367 91 409 97H445" stroke="#ffda86" stroke-width="4" stroke-linecap="round"/>
+  <path d="M443 17C429-2 413 21 394 10S356 5 354 9" stroke="#ddeef9" stroke-width="8" opacity=".45" fill="none" stroke-linecap="round"/>
+</svg>

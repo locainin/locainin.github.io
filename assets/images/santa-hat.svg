@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 30">
+  <defs>
+    <linearGradient id="velvet" x2=".8" y2=".5">
+      <stop stop-color="#800a24"/><stop offset=".55" stop-color="#fa4640"/><stop offset="1" stop-color="#b5132a"/>
+    </linearGradient>
+    <linearGradient id="trim" x2=".2" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e9dcbe"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#velvet)" d="M4 20Q2 4 14 2Q22 0 32 15L10 24L9 12Z"/>
+  <path fill="#910d22" d="M5 19L11 8L10 22Z"/>
+  <g fill="url(#trim)">
+    <circle cx="4.5" cy="19" r="4.5"/>
+    <path d="M9 22Q16 15 30 12Q34 11 35 17Q36 20 32 20Q21 22 13 29Q9 31 8 26Q7 23 9 22"/>
+  </g>
+</svg>

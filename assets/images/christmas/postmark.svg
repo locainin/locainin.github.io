@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 124">
+  <g transform="translate(136 5) rotate(6 50 55)">
+    <rect x="5" y="5" width="93" height="105" fill="#fff3d8" stroke="#fff3d8" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 10"/>
+    <path fill="#9f2d31" d="M10 10h83v95H10Z"/>
+    <path d="M15 15h73v85H15Z" fill="none" stroke="#e5b667"/>
+    <path d="M15 87Q38 71 88 82V100H15Z" fill="#fff1cf"/>
+    <path fill="#164737" d="M51 28 37 52H42L30 68H36L25 84H77L66 68H72L60 52H65Z"/>
+    <path d="m51 20 2 6 7 1-5 4 1 7-5-4-6 4 2-7-5-4 7-1Z" fill="#ffe194"/>
+    <path d="M41 49Q53 51 58 42M34 62Q53 66 62 55M32 76Q54 79 70 67" fill="none" stroke="#f8c772" stroke-width="2"/>
+    <path d="M23 32h9m-4-5v10m43 3h9m-5-5v10M34 21h3m39 42h3M25 55h2" stroke="#fff6da" stroke-width="2"/>
+  </g>
+  <g transform="rotate(-9 92 66)" stroke="#643c2b" fill="none" opacity=".85">
+    <circle cx="93" cy="66" r="42" stroke-width="2"/><circle cx="93" cy="66" r="37"/>
+    <path id="cancel" d="M129 57c20-14 39 14 62 0s33 9 54 0" stroke-width="2"/>
+    <use href="#cancel" y="9"/><use href="#cancel" y="18"/><use href="#cancel" y="27"/>
+    <path d="M60 55H126M60 77H126"/>
+    <g fill="#643c2b" stroke="none" text-anchor="middle" font-family="monospace" font-weight="bold">
+      <text x="93" y="49" font-size="10">NORTH POLE</text>
+      <text x="93" y="70" font-size="13">DEC 25</text><text x="93" y="91" font-size="11">2026</text>
+    </g>
+  </g>
+</svg>

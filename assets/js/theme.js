@@ -1,6 +1,20 @@
 // Apply the preferred palette before the page paints
 (() => {
   const root = document.documentElement;
+  // Use local midnight and keep the seasonal palette independent of the saved theme
+  const finish = new Date(2027, 0, 1);
+  function updateChristmas() {
+    const now = new Date();
+    if (now < new Date(2026, 11, 1) || now >= finish) {
+      delete root.dataset.christmas;
+      return;
+    }
+    root.dataset.christmas = '';
+    // A full December exceeds the maximum browser timeout
+    setTimeout(updateChristmas, Math.min(finish - now, 86_400_000));
+  }
+  updateChristmas();
+
   let saved;
   try {
     saved = localStorage.getItem('theme');

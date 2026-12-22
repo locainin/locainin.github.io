@@ -1,3 +1,5 @@
+@import './christmas.css';
+
 /* Fonts are local assets, so reading never depends on a third-party request */
 @font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('../fonts/archivo-latin.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/plex-mono-regular.woff2') format('woff2'); }

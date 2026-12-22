@@ -1,0 +1,295 @@
+/* The December palette follows the existing light and dark switch */
+:root[data-christmas], :root[data-christmas] .reading-page {
+  --bg: #081816;
+  --terminal-bg: #081916;
+  --surface: #12312b;
+  --line: #36554b;
+  --text: #fff7e8;
+  --muted: #c4dbd1;
+  --metadata: #a7c9bc;
+  --accent: #ffd390;
+  --trace: #91dfbe;
+  --lavender: #ffcf88;
+  --pink: #ffa3a8;
+  --amber: #ffe2a2;
+  --haze: #1558494d;
+  --horizon: #91a89f;
+  --mist: #5b967945;
+  --rosewater: #fff2cf70;
+  --indigo: #21634b;
+  --rose: #9c2e3e;
+  --paper: #f1e8d4;
+  --paper-text: #193e33;
+  --paper-muted: #41514a;
+  --paper-line: #bfb59c;
+  --paper-accent: #94243c;
+  --apricot: #eed5ac;
+  --dusk: #bd7372;
+  --sticker: #a32238;
+  --sticker-ink: #fff6db;
+  --tab-chrome: #173e34;
+  --tab-surface: #102923;
+  --tab-line: #537567;
+}
+:root[data-christmas][data-theme="light"], :root[data-christmas][data-theme="light"] .reading-page {
+  --bg: #faf6eb;
+  --terminal-bg: #fffaf0;
+  --surface: #f2ebdb;
+  --line: #cfc6af;
+  --text: #153c32;
+  --muted: #455950;
+  --metadata: #586458;
+  --accent: #8e1935;
+  --trace: #0e604c;
+  --lavender: #854516;
+  --pink: #9a253e;
+  --amber: #764011;
+  --haze: #ffe9c950;
+  --horizon: #d6dac7;
+}
+[data-christmas] .wordmark { position: relative; }
+[data-christmas] .wordmark::before {
+  content: ''; position: absolute; left: -9px; bottom: calc(50% + 3px);
+  width: 28px; height: 24px; background: url('../images/santa-hat.svg') center / contain no-repeat;
+}
+[data-christmas] .live-dot { background: #ffda93; box-shadow: 0 0 6px #ffb12bb0; }
+[data-christmas] .window-dots i { opacity: 1; background: #f4b747; }
+[data-christmas] .window-dots i:first-child { background: #ef5456; }
+[data-christmas] .window-dots i:last-child { background: #4bb485; }
+[data-christmas] .typed-name, [data-christmas] .sl-command { color: var(--trace); }
+[data-christmas] .site-header, [data-christmas] .site-footer {
+  border-image: linear-gradient(to right, var(--line), var(--accent), var(--line)) 1;
+}
+[data-christmas] .home-footer { --accent: var(--paper-accent); --footer-ink: var(--paper-text); }
+[data-christmas] .notes-heading h2 span { color: var(--paper-accent); }
+
+/* Keep snow below positioned windows and fade it near the reading column */
+.snowfall { position: fixed; inset: 0; overflow: clip; mask-image: linear-gradient(90deg, black, #0002 25% 75%, black); }
+/* A little more contrast keeps flakes visible against the postcard and daytime sky */
+.holiday-scene.snowfall { mask-image: linear-gradient(90deg, black, #0005 28% 72%, black); }
+[data-theme="light"] .holiday-scene.snowfall { filter: drop-shadow(0 1px 1px #385b8480); }
+.snowfall::before, .snowfall::after {
+  content: ''; position: absolute; inset: -330px -60px 0;
+  background: url('../images/snow.svg') 0 0 / 360px 330px; opacity: .85;
+}
+.snowfall::after { background-size: 225px 206px; background-position: 70px 50px; opacity: .5; }
+@keyframes flurries {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(var(--drift, 28px), calc(var(--fall, 330px) * .5)); }
+  100% { transform: translate(0, var(--fall, 330px)); }
+}
+
+/* Decorative art stays out of print, high contrast mode and the accessibility tree */
+.holiday-scene, .christmas-tree { display: none; pointer-events: none; user-select: none; }
+@media screen and (forced-colors: none) {
+  [data-christmas] .holiday-scene, [data-christmas] .christmas-tree { display: block; }
+}
+
+/* Each 440-unit span joins the next at the ribbon knot */
+.evergreen {
+  --span: clamp(320px, 33.333vw, 475px);
+  --tile: center top / var(--span) auto repeat-x;
+  height: calc(var(--span) * 104 / 440);
+  position: relative;
+  --spruce: url('../images/christmas/spruce.webp');
+  background: url('../images/christmas/ribbon.svg') var(--tile), var(--spruce) var(--tile);
+}
+.evergreen::after {
+  content: ''; position: absolute; inset: 0;
+  background: url('../images/christmas/lights.svg') var(--tile);
+}
+/* Clip falling canes to the viewport and keep the transparent area clickable underneath */
+.candy-canes {
+  display: none; position: absolute; inset: 0; min-height: 260px;
+  overflow: clip; pointer-events: none; z-index: 3;
+}
+@media screen and (forced-colors: none) {
+  [data-christmas] .candy-canes { display: block; }
+}
+.candy-cane {
+  --edge: clamp(2px, 25vw - 305px, 130px);
+  position: absolute; top: clamp(116px, 10vw, 144px); left: var(--edge);
+  width: clamp(44px, 3.5vw, 62px); aspect-ratio: 72 / 118;
+  padding: 0; border: 0; background: transparent; pointer-events: auto;
+}
+.candy-cane-right { left: auto; right: var(--edge); --mirror: -1; }
+.candy-cane::before {
+  content: ''; position: absolute; left: 50%; bottom: 94%; width: 1px; height: 200px;
+  background: repeating-linear-gradient(#ffde88 0 3px, #af7338 3px 5px);
+  pointer-events: none;
+}
+.candy-cane::after {
+  content: ''; position: absolute; inset: 0; transform-origin: 50% 5%;
+  background: url('../images/christmas/cane.svg') center top / contain no-repeat;
+  transform: scaleX(var(--mirror, 1)); filter: drop-shadow(0 3px 5px #22020777);
+}
+.candy-cane:is(:hover, :focus-visible)::after { filter: drop-shadow(0 0 8px #ffcd66bb); }
+.candy-cane:disabled { pointer-events: none; }
+.candy-cane:disabled::before { display: none; }
+/* Let the canes hang below the wordmark where the desktop margins narrow */
+@media (min-width: 681px) and (max-width: 1279px) {
+  .candy-cane { top: 168px; width: 44px; height: 60px; }
+}
+[data-christmas] .sky { top: -220px; }
+[data-christmas] body:has(.evergreen) {
+  background-image: radial-gradient(ellipse at 45% top, #22376b77, transparent 680px);
+}
+[data-christmas] .hero { position: relative; }
+.christmas-tree {
+  position: absolute; right: calc(100% + 14px); top: 0;
+  width: min(16vw, 315px); aspect-ratio: 760 / 1080;
+  background: url('../images/christmas/tree.webp') center / contain no-repeat;
+  filter: drop-shadow(1px 9px 8px #030b1755);
+}
+/* The compact artwork covers the 315px tree and 475px garland tiles at standard density */
+@media (max-resolution: 1.2dppx) {
+  .evergreen { --spruce: url('../images/christmas/spruce-compact.webp'); }
+}
+/* Below the desktop breakpoint the tree is at most 82px wide even on dense screens */
+@media (max-resolution: 1.2dppx), (max-width: 1099px) {
+  .christmas-tree { background-image: url('../images/christmas/tree-compact.webp'); }
+}
+.christmas-tree::before, .christmas-tree::after {
+  content: ''; position: absolute; inset: 0;
+  --light: circle closest-side, #fffdec, #ffc34b80 30%, transparent;
+  background:
+    radial-gradient(var(--light)) 50% 0 / 34% 16%,
+    radial-gradient(var(--light)) 38% 37% / 14% 10%,
+    radial-gradient(var(--light)) 63% 58% / 14% 10%,
+    radial-gradient(var(--light)) 24% 76% / 14% 10%;
+  background-repeat: no-repeat;
+}
+.christmas-tree::after {
+  background:
+    radial-gradient(var(--light)) 56% 20% / 14% 10%,
+    radial-gradient(var(--light)) 30% 49% / 14% 10%,
+    radial-gradient(var(--light)) 76% 75% / 14% 10%;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1100px) and (forced-colors: none) {
+  [data-christmas] .hero-layout {
+    width: min(1100px, 75%); margin-left: max(20%, 50% - 550px);
+  }
+}
+@media (max-width: 1099px) and (forced-colors: none) {
+  [data-christmas] .intro-section { padding-top: 124px; }
+  .christmas-tree { right: auto; left: 10px; top: auto; bottom: 100%; width: 82px; }
+}
+@media (max-width: 680px) {
+  .evergreen { --span: min(100vw, 390px); min-height: 124px; }
+  .candy-cane { top: 80px; height: 44px; --edge: 8px; }
+  [data-christmas] .site-header { padding-top: 20px; }
+  [data-christmas] .wordmark::before { left: -4px; width: 24px; }
+  [data-christmas] .intro-section { padding-top: 99px; }
+  .christmas-tree { width: 65px; }
+}
+
+@media (max-width: 390px) {
+  .evergreen { min-height: 100px; }
+  .candy-cane { top: 56px; }
+}
+
+/* The archive becomes a letter on a dark cranberry desk, with a taped photograph */
+:root[data-christmas] .writing-archive-page {
+  --bg: light-dark(#faf0d9, #27151e);
+  --accent: light-dark(#8e1e31, #ffda98);
+  --line: light-dark(#cdbba3, #72444b);
+  --tape: #d9ab67b0;
+}
+[data-christmas] .writing-hero {
+  margin-block: 38px 20px; padding: clamp(22px, 4vw, 54px) 5% 68px;
+  --mail: repeating-linear-gradient(120deg, #a82d3d 0 17px, #fff0cf 17px 28px, #2e7466 28px 45px, #fff0cf 45px 56px);
+  background: var(--mail) top / 100% 9px no-repeat, var(--mail) bottom / 100% 9px no-repeat,
+    linear-gradient(120deg, #fffaeb, #ecd5aa);
+  box-shadow: 0 10px 30px #120c1330;
+  color: #832338;
+}
+[data-christmas] .archive-deck { color: #315848; }
+[data-christmas] .archive-media [data-loop-toggle] { color: #532b1e; }
+.postmark { width: min(202px, 60%); aspect-ratio: 250 / 124; margin: 0 0 12px -5%; background: url('../images/christmas/postmark.svg') center / contain no-repeat; }
+[data-christmas] .writing-archive-heading { border-bottom: 1px dashed var(--accent); }
+[data-christmas] .archive-article-label { color: var(--accent); }
+
+/* A miniature express carries presents along the rule above the projects */
+:root[data-christmas] body:has(.railway) { --accent: light-dark(#006451, #88e6be); }
+.railway {
+  position: relative; container-type: inline-size; overflow: clip; height: clamp(72px, 9vw, 108px);
+  background: repeating-linear-gradient(90deg, #97603e 0 6px, transparent 6px 16px) bottom / 100% 6px;
+  background-repeat: no-repeat;
+  border-bottom: 2px solid #846342;
+}
+.railway::after { content: ''; position: absolute; inset: auto 0 5px; border-top: 2px solid #b3906c; }
+.toy-train {
+  position: absolute; bottom: 7px; height: 90%; aspect-ratio: 480 / 112; left: 0;
+  background: url('../images/christmas/train.svg') left bottom / contain no-repeat;
+}
+[data-christmas] .directory-heading h1 { padding-bottom: 0; }
+[data-christmas] .directory-heading { padding-top: clamp(20px, 3vw, 45px); }
+[data-christmas] .project-index { color: var(--accent); }
+
+/* Keep the illustrated horizon below the article footer, including at large text sizes */
+:root[data-christmas] body:has(.winter-ridge) {
+  --bg: light-dark(#f8f1ff, #14142f);
+  --accent: light-dark(#6e3683, #fdda96);
+  --line: light-dark(#d5c5e4, #483f69);
+  --muted: light-dark(#524464, #d6cce5);
+  min-height: 100svh; display: flex; flex-direction: column;
+  background-image: radial-gradient(ellipse at 18% 92%, #58e5cb42, transparent 52%),
+    radial-gradient(ellipse at 78% 100%, #996bfb69, transparent 54%);
+}
+.winter-ridge {
+  width: 100%; height: clamp(176px, 18.6vw, 380px); margin-top: auto;
+  background: url('../images/christmas/ridge.svg') center bottom / cover no-repeat;
+}
+@media (max-width: 760px) {
+  .winter-ridge { background-position: 86% bottom; }
+}
+
+/* Ice grows inward from the glass edges, with the reader inset like a display */
+:root[data-christmas] body:has(.frozen-glass) {
+  --bg: light-dark(#e4f6ff, #061929);
+  --accent: light-dark(#175c80, #96e6ff);
+  --line: light-dark(#9bbfd2, #326382);
+  --muted: light-dark(#35526b, #c0d7e9);
+  position: relative; min-height: 100svh; padding-top: 52px;
+  background-image: radial-gradient(ellipse at center top, #2b9dcc24, transparent 78%);
+}
+.frozen-glass {
+  position: absolute; inset: 0;
+  background: url('../images/christmas/frost.svg') center top / auto 56px repeat-x;
+}
+.frozen-glass::before, .frozen-glass::after {
+  content: ''; position: absolute; bottom: 0; left: 0; width: clamp(18px, 50% - 550px, 410px); aspect-ratio: 1;
+  background: url('../images/christmas/ice-corner.svg') left bottom / contain no-repeat;
+}
+.frozen-glass::after { left: auto; right: 0; transform: scaleX(-1); }
+[data-christmas] body:has(.frozen-glass) .reading-shell {
+  margin-block: 42px; padding: 0 clamp(20px, 4vw, 60px);
+  width: min(800px, 100% - 64px); border: 1px solid var(--line);
+  background: linear-gradient(125deg, #679ec124, transparent 70%), var(--bg);
+  box-shadow: inset 0 0 40px #72ccee10, 0 0 65px #58c9ff12;
+}
+@media (max-width: 680px) {
+  [data-christmas] body:has(.frozen-glass) .reading-shell { width: calc(100% - 24px); padding-inline: 14px; margin-block: 18px; }
+  [data-christmas] .writing-hero { padding-top: 32px; margin-top: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .evergreen::after, .christmas-tree::before, .christmas-tree::after { animation: twinkle 2.2s ease-in-out infinite alternate; }
+  .candy-cane:enabled::after { animation: sway 2.4s ease-in-out infinite alternate; }
+  .candy-cane-right::after { animation-delay: -1.7s; }
+  .christmas-tree::after { animation-delay: -2s; }
+  .snowfall::before { animation: flurries 9s linear infinite; }
+  .snowfall::after { animation: flurries 12s linear infinite; --fall: 206px; --drift: -23px; }
+  .toy-train { animation: christmas-express 20s linear -7s infinite; }
+  /* Pause only the decorations that scroll away, leaving the fixed snowfall running */
+  .evergreen:not(.is-visible)::after,
+  .christmas-tree:not(.is-visible)::before, .christmas-tree:not(.is-visible)::after,
+  .candy-canes:not(.is-visible) .candy-cane::after,
+  .railway:not(.is-visible) .toy-train { animation-play-state: paused; }
+}
+@keyframes christmas-express {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100cqw); }
+}
+@keyframes twinkle { from { opacity: .57; } to { opacity: 1; } }
+@keyframes sway { from { rotate: -5deg; } to { rotate: 5deg; } }

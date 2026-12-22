@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 104">
+  <defs>
+    <linearGradient id="satin" x2="1" y2=".23">
+      <stop stop-color="#71091d"/><stop offset=".25" stop-color="#de0b1f"/><stop offset=".43" stop-color="#ff5741"/>
+      <stop offset=".62" stop-color="#bf0b18"/><stop offset=".88" stop-color="#810417"/><stop offset="1" stop-color="#fa1827"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1">
+      <stop stop-color="#a0b94c"/><stop offset=".46" stop-color="#49792c"/><stop offset=".5" stop-color="#173a15"/><stop offset="1" stop-color="#486626"/>
+    </linearGradient>
+    <radialGradient id="berry" cx=".34" cy=".22" r=".78"><stop stop-color="#fff5b5"/><stop offset=".26" stop-color="#ff4a27"/><stop offset=".7" stop-color="#db0519"/><stop offset="1" stop-color="#640b17"/></radialGradient>
+    <g id="loop">
+      <path d="M-2 1Q-9 4-21 16L-13 15-11 24Q-3 11 1 4" fill="url(#satin)"/>
+      <path d="M0 3Q-26 10-22-6L-18-15Q-11-18 1 0Z" fill="url(#satin)" stroke="#be1f17" stroke-width=".5"/>
+      <path d="M-2 3Q-21-5-22 0Q-22 8-2 3" fill="#510012"/>
+      <path d="M-21-8Q-19-20-11-12M-21-1Q-18-4-4 2" stroke="#ffc485" opacity=".7" stroke-width=".6" fill="none"/>
+    </g>
+    <g id="bow">
+      <use href="#loop"/><use href="#loop" transform="scale(-1 1)"/>
+      <rect x="-5" y="-5" width="10" height="11" rx="3" fill="url(#satin)"/>
+      <path d="M0-5 1-1 6 0 1 1 0 6-1 1-6 0-1-1Z" fill="#ffdf86"/>
+    </g>
+    <path id="holly" d="M0 0Q-4-6-8-3Q-11-9-15-5Q-15-1-22 0Q-15 1-15 6Q-11 3-8 6Q-5 2 0 0Z" fill="url(#leaf)" stroke="#e6d999" stroke-width="1.1"/>
+  </defs>
+  <use href="#bow" transform="translate(0 22) rotate(-8)"/>
+  <use href="#bow" transform="translate(440 22) rotate(-8)"/>
+  <g transform="translate(220 87)">
+    <use href="#holly" transform="rotate(34)"/><use href="#holly" transform="rotate(126)"/><use href="#holly" transform="rotate(-13) scale(.78)"/>
+    <g fill="url(#berry)"><circle cx="-4" cy="0" r="3.5"/><circle cx="3" cy="-3" r="4"/><circle cx="5" cy="4" r="3.4"/><circle cx="-2" cy="5" r="3"/></g>
+  </g>
+</svg>

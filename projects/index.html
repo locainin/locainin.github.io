@@ -17,6 +17,8 @@
   <script type="module" src="../src/notifications/main.mjs"></script>
   <link rel="preload" href="../assets/fonts/geist-serif-heart.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Keep the Home navigation URL intact instead of bundling the HTML as a raw asset -->
+  <link rel="prefetch" href="../index.html" vite-ignore>
   <!-- theme-init -->
 </head>
 <body>
@@ -26,6 +28,7 @@
     <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
     <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
   </div>
+  <div class="holiday-scene snowfall" aria-hidden="true"></div>
   <!-- shared-header -->
   <main id="main" class="directory shell">
     <header class="directory-heading">
@@ -43,6 +46,7 @@
         <path d="M26 15v12m-6-6h12m164 49v14m-7-7h14M229 14v8m-4-4h8" stroke="var(--amber)" stroke-width="2.4"/>
       </svg>
     </header>
+    <div class="holiday-scene railway" aria-hidden="true"><div class="toy-train"></div></div>
     <!-- projects-archive -->
   </main>
   <footer class="site-footer shell"><span>© 2026 locainin <span class="footer-aside">/ still figuring things out</span></span><a class="back-top" href="#main">Back to top <span aria-hidden="true">↑</span></a></footer>
