@@ -9,6 +9,7 @@ coverage/
 /tmp/
 
 # Local settings and credentials never belong in a public site repository
+/drafts/
 .env
 .env.*
 !.env.example

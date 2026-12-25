@@ -36,7 +36,7 @@
   --font-sm: .875rem;
   --font-base: 1rem;
   --font-lg: 1.125rem;
-  --font-reading: 1.1875rem;
+  --font-reading: 1.25rem;
 }
 [data-theme="light"] {
   color-scheme: light;

@@ -16,6 +16,17 @@ const component = new URL('../src/terminal/TerminalIntro.tsrx', import.meta.url)
 const theme = new URL('../assets/js/theme.js', import.meta.url);
 const siteRoot = fileURLToPath(new URL('../', import.meta.url));
 
+// Draft modules stay outside the public repository and the browser's module graph
+async function loadDrafts(server) {
+  return Promise.all(articles.map(async article => {
+    if (article.status !== 'coming-soon') return article;
+    const path = `drafts/${article.slug}.mjs`;
+    if (!existsSync(resolve(siteRoot, path))) return article;
+    const { default: draft } = await server.ssrLoadModule('/' + path);
+    return { ...article, ...draft, status: 'draft' };
+  }));
+}
+
 function relativeSiteRoot(filename) {
   const path = relative(dirname(filename), siteRoot).split(sep).join('/');
   return path ? `${path}/` : '';
@@ -78,7 +89,11 @@ export function staticHtml() {
         // Directory-relative links keep each generated page below any repository prefix
         const route = '/' + relative(siteRoot, context.filename).split(sep).join('/').replace(/index\.html$/, '');
         const section = route.split('/')[1] || 'home';
-        html = renderContentMarkers(html, { rootHref: relativeSiteRoot(context.filename), section });
+        html = renderContentMarkers(html, {
+          rootHref: relativeSiteRoot(context.filename),
+          section,
+          articles: context.server?.ssrLoadModule ? await loadDrafts(context.server) : articles,
+        });
         // Keep the inline bytes consistent with HTML's newline normalization
         const themeSource = (await readFile(theme, 'utf8')).replace(/\r\n?/g, '\n');
         // Inline the shared theme script so saved preferences apply before painting

@@ -1,6 +1,6 @@
 import { renderAlgorithms } from './algorithms.mjs';
 import { readFileSync } from 'node:fs';
-import { articles } from '../../src/data/articles.mjs';
+import { articles as publicArticles } from '../../src/data/articles.mjs';
 import { projects } from '../../src/data/projects.mjs';
 import { renderNotificationPreview } from './notification.mjs';
 
@@ -50,6 +50,7 @@ function renderProjectAnimation(project, rootHref) {
 }
 
 function statusLabel(article) {
+  if (article.status === 'draft') return 'Draft';
   if (article.status === 'coming-soon') return 'Coming soon';
   if (article.status === 'published') return 'Published';
   return '';
@@ -79,7 +80,7 @@ function paragraph(className, text) {
   return text ? `<p class="${className}">${escapeHtml(text)}</p>` : '';
 }
 
-function renderHomepageArticles(rootHref) {
+function renderHomepageArticles(rootHref, articles) {
   return `<div class="notes-index">
     ${articles.filter((article) => article.featured).map((article, index) => {
       const detail = article.status === 'published' && article.category ? article.category : statusLabel(article);
@@ -152,13 +153,13 @@ function renderHomepageProjects(rootHref) {
     </li>`).join('')}</ul>`;
 }
 
-function renderArticleSummary() {
+function renderArticleSummary(articles) {
   const groups = [
-    ['coming-soon', 'In progress'],
-    ['published', 'Published'],
+    [['coming-soon', 'draft'], 'In progress'],
+    [['published'], 'Published'],
   ];
-  return `<div class="archive-counts" aria-label="Article archive counts">${groups.map(([status, label]) => {
-    const count = articles.filter((article) => article.status === status).length;
+  return `<div class="archive-counts" aria-label="Article archive counts">${groups.map(([statuses, label]) => {
+    const count = articles.filter(article => statuses.includes(article.status)).length;
     return count ? `<span><strong>${String(count).padStart(2, '0')}</strong><span>${label}</span></span>` : '';
   }).join('')}</div>`;
 }
@@ -174,7 +175,7 @@ function articleStatus(article) {
   return statusLabel(article) + time;
 }
 
-function renderArticleArchive(rootHref) {
+function renderArticleArchive(rootHref, articles) {
   return articles.map((article, index) => {
     return `<article class="archive-article">
       <a class="archive-article-link" href="${articleUrl(article, rootHref)}">
@@ -204,11 +205,12 @@ function renderArticleHeader(article, rootHref) {
   return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a>${paragraph('eyebrow', article.category)}<h1>${escapeHtml(article.title)}</h1>${paragraph('article-deck', deck)}${byline}</header>`;
 }
 
-function renderArticleDetail(article, rootHref) {
-  if (article.status === 'published' && (typeof article.body !== 'string' || !article.body.trim())) {
-    throw new Error(`Published article requires authored body markup: ${article.slug}`);
+function renderArticleDetail(article, rootHref, articles) {
+  const hasBody = article.status !== 'coming-soon';
+  if (hasBody && (typeof article.body !== 'string' || !article.body.trim())) {
+    throw new Error(`${statusLabel(article)} article requires authored body markup: ${article.slug}`);
   }
-  const body = article.status === 'published' ? `<div class="article-body">${article.body}</div>` : '';
+  const body = hasBody ? `<div class="article-body">${article.body}</div>` : '';
   // Keep the index link above the title and use the end of the page for the next entry
   const next = articles[(articles.indexOf(article) + 1) % articles.length];
   const more = next === article ? '' : `<a class="article-next" href="${articleUrl(next, rootHref)}">
@@ -223,7 +225,7 @@ function renderArticleDetail(article, rootHref) {
   ${more}`;
 }
 
-export function renderContentMarkers(html, { rootHref, section }) {
+export function renderContentMarkers(html, { rootHref, section, articles = publicArticles }) {
   const articleMarker = html.match(/<!-- article-detail:([a-z0-9-]+) -->/);
   const article = articleMarker ? articles.find((item) => item.slug === articleMarker[1]) : null;
   const pageNote = article
@@ -233,18 +235,18 @@ export function renderContentMarkers(html, { rootHref, section }) {
       : 'no javascript, just the article index. browse at your own pace :)';
   html = html.replace('<!-- shared-header -->', () => renderSiteHeader(rootHref, section, pageNote));
   html = html.replace('<!-- no-script-note -->', () => renderNoScriptNotice('no javascript? fair enough :) the video still plays with its own controls.', 'nojs-media-note'));
-  html = html.replace('<!-- homepage-writing -->', () => renderHomepageArticles(rootHref));
+  html = html.replace('<!-- homepage-writing -->', () => renderHomepageArticles(rootHref, articles));
   html = html.replace('<!-- homepage-projects -->', () => renderHomepageProjects(rootHref));
-  html = html.replace('<!-- writing-summary -->', renderArticleSummary);
-  html = html.replace('<!-- writing-archive -->', () => renderArticleArchive(rootHref));
+  html = html.replace('<!-- writing-summary -->', () => renderArticleSummary(articles));
+  html = html.replace('<!-- writing-archive -->', () => renderArticleArchive(rootHref, articles));
   html = html.replace('<!-- projects-archive -->', () => renderProjectArchive(rootHref));
 
   if (articleMarker) {
     const slug = articleMarker[1];
-    if (!article || !['coming-soon', 'published'].includes(article.status)) {
+    if (!article || !['coming-soon', 'draft', 'published'].includes(article.status)) {
       throw new Error(`Unknown article template: ${slug}`);
     }
-    html = html.replace(articleMarker[0], () => renderArticleDetail(article, rootHref));
+    html = html.replace(articleMarker[0], () => renderArticleDetail(article, rootHref, articles));
     html = html.replace('__PAGE_TITLE__', () => `${escapeHtml(article.title)} — locainin`);
     html = html.replace('__PAGE_DESCRIPTION__', () => escapeHtml(article.description));
   }

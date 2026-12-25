@@ -13,6 +13,8 @@ bun run dev
 
 Open `http://127.0.0.1:4173/`. Stop the server with Ctrl+C.
 
+To preview an unpublished article, put its default export in `drafts/<slug>.mjs` with a `deck`, `description`, `readingMinutes`, and HTML `body`. The development server shows the draft at the corresponding Coming soon route and marks it Draft in the archive. Git ignores this directory and static builds omit it. If the production preview is already running, use `bun run dev --port 5173` to read the draft alongside it.
+
 For the production build and preview:
 
 ```sh
@@ -92,7 +94,7 @@ The bundled Ripple runtime and its shared runtime helpers retain their MIT notic
 
 All fonts and assets are local. There are no analytics, remote fonts, or runtime third-party asset requests. Font licenses are included in `public/licenses/` and copied into the production build.
 
-Editorial headings use the static Heart variant of [Geist Serif 1.9.0](https://github.com/vercel/geist-font/releases/tag/v1.9.0), under the SIL Open Font License 1.1. Georgia remains the reading and italic face, Archivo handles the interface, and IBM Plex Mono handles terminal text and technical labels.
+Editorial headings use the static Heart variant of [Geist Serif 1.9.0](https://github.com/vercel/geist-font/releases/tag/v1.9.0), under the SIL Open Font License 1.1. Archivo handles the interface, article text and subheadings. Georgia is used for article subtitles and italic notebook accents. IBM Plex Mono handles terminal text and technical labels.
 
 ## Browser security policy
 
