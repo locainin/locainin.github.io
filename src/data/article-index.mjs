@@ -5,8 +5,8 @@ export const articleIndex = [
     category: 'Artificial intelligence',
     art: 'frontier.svg',
     title: 'Pacing the Frontier',
-    description: 'Coming soon — How quickly should AI development move, and who sets the pace?',
-    status: 'coming-soon',
+    status: 'published',
+    publishedOn: '2026-12-24',
     featured: true,
   },
   {
