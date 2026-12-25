@@ -58,9 +58,9 @@ The original site code and content are all rights reserved; see [COPYRIGHT.md](C
 - **Intro text and timing:** `src/terminal/sequence.mjs` holds the handle, commands, description, and typing stages
 - **Terminal replies:** `src/terminal/commands.mjs` holds the supported commands, personal notes, and directory links
 - **Terminal markup:** `src/terminal/TerminalIntro.tsrx` supplies both the compiled browser component and the static build output
-- **Content metadata:** `src/data/articles.mjs` and `src/data/projects.mjs` are the shared source for homepage previews, archive entries, and article headers. Both current articles have `featured: true`; projects with `home: true` get a homepage shortcut
+- **Content metadata:** `src/data/article-index.mjs` and `src/data/projects.mjs` supply homepage previews, archive entries, and article headers. Articles with `featured: true` and projects with `home: true` get a homepage shortcut
 - **Home composition:** `index.html` holds the page structure and content markers. The featured shortcuts link to the gallery and the WitnessLane demo.
-- **Articles:** the two forthcoming directory routes stay labeled Coming soon. Add authored HTML in the record's `body`, update its title, deck, description, category, and reading time, then set `status: 'published'`.
+- **Articles:** To publish a draft, move its module to `src/data/articles/<slug>.mjs`, set `status: 'published'` and add `publishedOn` in YYYY-MM-DD format to the index record. The build loads the article body, deck, description and reading time from the module. The homepage terminal uses the index alone.
 - **Add an article:** create `articles/<slug>/index.html` using a forthcoming page as a template, update its `article-detail:<slug>` marker, and add the matching metadata record. The build discovers HTML files automatically.
 - **Projects** Each project has a permanent link based on its slug. WitnessLane and the algorithm diagrams share playback controls. With reduced motion, Next steps through static results.
 - **Shared rendering:** `scripts/content/render.mjs` renders navigation, previews, archives, and article headers during the build. Directory routes use relative links so direct visits and refreshes work under a repository prefix

@@ -197,10 +197,20 @@ function renderProjectArchive(rootHref) {
     </article>`).join('')}</div>`;
 }
 
+function renderByline(article) {
+  if (article.status !== 'published' || !article.publishedOn) {
+    return article.readingMinutes ? paragraph('article-byline', articleStatus(article)) : '';
+  }
+  // Calendar dates should be identical on the local machine and the Pages runner
+  const date = new Date(article.publishedOn).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
+  const duration = article.readingMinutes ? ` <span aria-hidden="true">·</span> ${escapeHtml(article.readingMinutes)} min read` : '';
+  return `<p class="article-byline"><time datetime="${escapeHtml(article.publishedOn)}">${date}</time>${duration}</p>`;
+}
+
 function renderArticleHeader(article, rootHref) {
-  const byline = article.readingMinutes
-    ? paragraph('article-byline', articleStatus(article))
-    : '';
+  const byline = renderByline(article);
   const deck = article.status === 'coming-soon' ? statusLabel(article) : article.deck;
   return `<header class="article-header"><a class="back-link" href="${rootHref}articles/">← All articles</a>${paragraph('eyebrow', article.category)}<h1>${escapeHtml(article.title)}</h1>${paragraph('article-deck', deck)}${byline}</header>`;
 }

@@ -1,5 +1,5 @@
 import { intro } from './sequence.mjs';
-import { articles } from '../data/articles.mjs';
+import { articleIndex } from '../data/article-index.mjs';
 
 // Public site content supplies the virtual files and their listing sizes
 const rootDirectory = {
@@ -8,7 +8,7 @@ const rootDirectory = {
     { name: 'interests.txt', content: 'Linux desktops. Systems code. Anime.\nYes, the other window is staying.' },
     { name: '.secret', content: 'The anime window is load-bearing.\nStructurally? No. Emotionally? Absolutely.' },
     { name: '.motd', content: 'The train has right of way.\nAll other scheduling decisions are provisional.' },
-    { name: 'articles', href: 'articles/', children: articles.map(article => ({ name: article.slug, href: `articles/${article.slug}/`, children: [] })) },
+    { name: 'articles', href: 'articles/', children: articleIndex.map(article => ({ name: article.slug, href: `articles/${article.slug}/`, children: [] })) },
     { name: 'projects', href: 'projects/', children: [] },
   ],
 };

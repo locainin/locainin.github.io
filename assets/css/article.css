@@ -95,6 +95,11 @@
 @media (pointer: coarse) {
   .reading-size button { min-height: 44px; min-width: 44px; }
 }
+/* Stack the date and duration together when the sizing buttons need the space */
+@media (max-width: 390px) {
+  .article-meta .article-byline time { display: block; }
+  .article-meta .article-byline time + span { display: none; }
+}
 
 /* Use the local text face and reserve full contrast for headings */
 .article-body {
