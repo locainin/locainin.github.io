@@ -140,11 +140,11 @@ html:has(.project:target) { scroll-behavior: auto; }
 #l2solver .project-animation { width: min(100%, 480px); margin-inline: auto; }
 
 /* Project previews share a renderable video stage beneath the startup poster */
-.project-animation picture, .project-animation img, .project-animation video { display: block; width: 100%; height: auto; }
+.project-animation canvas, .project-animation picture, .project-animation img, .project-animation video { display: block; width: 100%; height: auto; }
 .project-animation figcaption { display: flex; justify-content: flex-end; margin-top: 7px; }
 .project-animation [data-loop-toggle] { color: var(--muted); }
 .project-media-stage { display: grid; border-radius: 8px; overflow: hidden; box-shadow: var(--preview-shadow); }
-.project-media-stage > :is(video, picture) { grid-area: 1 / 1; }
+.project-media-stage > :is(canvas, video, picture) { grid-area: 1 / 1; }
 /* The poster covers startup without hiding the video from the rendering engine */
 .project-media-stage > picture { position: relative; z-index: 1; }
 /* Only the preview image fades, leaving its caption and controls available */

@@ -172,3 +172,8 @@
   .writing-archive-heading h2 { font-size: 1.625rem; }
   .writing-archive-shell { padding-bottom: 32px; }
 }
+
+/* The portrait view shows less than half the panorama at the same scale */
+@media (max-width: 600px) {
+  [data-theme="dark"] .archive-city { background-image: url('../images/city-mobile.webp'); }
+}

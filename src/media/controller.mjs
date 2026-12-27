@@ -1,4 +1,4 @@
-export function initMedia(document, browser) {
+export function initMedia(document, browser, playSheet) {
   const preference = browser.matchMedia('(prefers-reduced-motion: reduce)');
   const players = new Map();
   // One observer handles every player and does no work between viewport changes
@@ -22,6 +22,8 @@ export function initMedia(document, browser) {
     const gif = image ? { animation: image.getAttribute('src'), poster: sources[0]?.getAttribute('srcset') } : null;
     const projectVideo = Boolean(video?.hasAttribute('data-project-video') && image);
     const videoSource = video?.getAttribute('src');
+    let useSheet = projectVideo && Boolean(playSheet);
+    let stopSheet;
     let resumeTime = 0;
     let optimized = Boolean(projectVideo && videoSource && typeof video.canPlayType === 'function'
       && video.canPlayType(video.getAttribute('data-video-type') ?? ''));
@@ -67,6 +69,8 @@ export function initMedia(document, browser) {
       }
     };
     const pause = () => {
+      stopSheet?.();
+      stopSheet = undefined;
       invalidatePlayback();
       running = false;
       if (plainVideo) {
@@ -89,6 +93,16 @@ export function initMedia(document, browser) {
       if (running) return;
       running = true;
       render();
+      // Decode only a single sheet. Keep the video and GIF as independent fallbacks
+      if (useSheet) {
+        stopSheet = playSheet(picture, () => {
+          useSheet = false;
+          pause();
+          void sync();
+        });
+        if (stopSheet) return;
+        useSheet = false;
+      }
       if (!plainVideo && !optimized) {
         if (image) image.setAttribute('src', gif.animation);
         return;
@@ -150,7 +164,7 @@ export function initMedia(document, browser) {
       video.addEventListener('pause', interrupted);
       if (projectVideo) {
         video.hidden = true;
-        if (!optimized) releaseVideo();
+        if (useSheet || !optimized) releaseVideo();
         video.addEventListener('error', failedProjectVideo);
       }
     }

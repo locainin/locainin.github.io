@@ -28,6 +28,7 @@ for (const project of targets) {
       '-row-mt', '1', '-threads', '2',
       '-enc_time_base', '1/1000', '-fps_mode', 'passthrough', encoded,
     ], { stdio: 'inherit' });
+    execFileSync('python3', [fileURLToPath(new URL('scripts/media/frames.py', root)), input], { stdio: 'inherit' });
     // Rename only after success so the previous video stays usable on failure
     renameSync(encoded, output);
   } finally {

@@ -1,6 +1,7 @@
 """Paint a straight-down night view for Articles with Pillow and NumPy."""
 
 import json
+from itertools import pairwise
 from pathlib import Path
 from random import Random
 
@@ -125,7 +126,7 @@ def render():
 
     # Fill the outer blocks beyond the original courtyard district
     for row, top in enumerate(AVENUES[:-1]):
-        for column, (left, right) in enumerate(zip(STREETS, STREETS[1:])):
+        for column, (left, right) in enumerate(pairwise(STREETS)):
             if row in (1, 2) and 1 <= column <= 4:
                 continue
             width = right - left - 176
@@ -174,4 +175,10 @@ def render():
 
 
 if __name__ == '__main__':
-    render().save(OUTPUT, quality=90, method=6)
+    panorama = render()
+    panorama.save(OUTPUT, quality=90, method=6)
+    # Crop around the same 15% anchor as the phone background and traffic canvas
+    width = panorama.width // 2
+    left = round((panorama.width - width) * .15)
+    mobile = panorama.crop((left, 0, left + width, panorama.height))
+    mobile.save(OUTPUT.with_name('city-mobile.webp'), quality=90, method=6)
