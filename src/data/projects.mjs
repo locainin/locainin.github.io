@@ -14,6 +14,22 @@ export const projects = [
     home: true,
   },
   {
+    slug: 'l2solver',
+    iconPath: 'M2 2h6v5H2zM12 13h6v5h-6zM5 7v6q0 3 3 3h4M8 4h4q3 0 3 3v2m-2-2 2 2 2-2',
+    title: 'L2Solver',
+    repository: 'L2Solver',
+    category: 'Network forensics',
+    description: 'Audit wired and Wi-Fi networks from the command line. Index large captures in SQLite, trace connections, recover files and flag changes against a baseline.',
+    stack: ['Rust', 'SQLite', 'Linux'],
+    home: true,
+    media: {
+      animation: 'assets/l2solver/l2solver.gif', video: 'assets/l2solver/l2solver.webm', poster: 'assets/l2solver/poster.webp', width: 648, height: 312,
+      type: projectVideoType,
+      alt: 'Seven terminal examples of L2Solver’s network analysis tools',
+      description: 'An overview covers reports and Linux Layer 2 passive and active checks. Sample results show wired packet evidence, a DNS reply matched to a TCP connection, a SQLite capture index, ZIP file recovery, a Wi-Fi policy check and a new source address compared with the baseline.',
+    },
+  },
+  {
     slug: 'unixnotis',
     iconPath: 'M3 14h14l-2-3V8a5 5 0 0 0-10 0v3zM8 17q2 2 4 0M10 2v1',
     title: 'UnixNotis',
@@ -47,7 +63,6 @@ export const projects = [
     category: 'Linux tools',
     description: 'A Linux-native CLI for loading Windows DLLs into Proton and Wine processes, with target discovery and PE validation.',
     stack: ['Rust'],
-    home: true,
     media: {
       animation: 'assets/proton/protoninformer.gif', video: 'assets/proton/protoninformer.webm', poster: 'assets/proton/poster.webp', width: 720, height: 480,
       type: projectVideoType,

@@ -45,10 +45,29 @@ html:has(.project:target) { scroll-behavior: auto; }
 
 /* Scope each project's ink to its links, controls and small details */
 [data-project="witnesslane"] { --accent: var(--trace); }
+[data-project="l2solver"] { --accent: light-dark(#096755, #80e3d1); }
 [data-project="unixnotis"] { --accent: var(--lavender); }
 [data-project="inplainsight"] { --accent: var(--pink); }
 [data-project="protoninformer"] { --accent: var(--amber); }
-.project-index svg { flex: none; color: var(--accent); }
+.project-index svg, .project-jumps svg { flex: none; color: var(--accent); }
+
+/* Let links wrap as a group while keeping each title and its hit area together */
+.project-jumps {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(14px, 4vw, 22px);
+  font-size: var(--font-sm);
+}
+.project-jumps a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  text-underline-offset: 5px; transition: color 160ms;
+}
+.project-jumps a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; }
+@container (min-width: 58rem) {
+  .project-jumps { justify-content: space-between; }
+}
+@container (width < 58rem) {
+  .project-jumps svg { display: none; }
+  .project-jumps a { text-decoration: underline; text-decoration-color: var(--accent); }
+}
 
 .project {
   position: relative; isolation: isolate;
@@ -109,6 +128,7 @@ html:has(.project:target) { scroll-behavior: auto; }
 .project-copy:is(:hover, :focus-visible) .repository-link > span { transform: translate(3px, -3px); }
 
 .project:last-child { border-bottom: 0; }
+.project-animation { min-width: 0; margin: 0; }
 @media (max-width: 850px) {
   .project:nth-child(n) { --light-x: 50%; }
   .project-copy > p { font-size: 15px; }
@@ -116,8 +136,10 @@ html:has(.project:target) { scroll-behavior: auto; }
   .project-animation { width: min(100%, 560px); margin-inline: auto; }
 }
 
+/* Keep the terminal near the size of the adjacent text block */
+#l2solver .project-animation { width: min(100%, 480px); margin-inline: auto; }
+
 /* Project previews share a renderable video stage beneath the startup poster */
-.project-animation { min-width: 0; margin: 0; }
 .project-animation picture, .project-animation img, .project-animation video { display: block; width: 100%; height: auto; }
 .project-animation figcaption { display: flex; justify-content: flex-end; margin-top: 7px; }
 .project-animation [data-loop-toggle] { color: var(--muted); }

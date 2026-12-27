@@ -31,7 +31,7 @@ function stackLabel(stack = []) {
   return stack.map(escapeHtml).join(' <span aria-hidden="true">/</span> ');
 }
 
-// Both project animations share playback markup while keeping their own assets
+// Project animations share playback markup while keeping their own assets
 function renderProjectAnimation(project, rootHref) {
   const { animation, video, type, poster, width, height, alt, description } = project.media;
   const descriptionId = `${project.slug}-description`;
@@ -188,9 +188,12 @@ function renderArticleArchive(rootHref, articles) {
   }).join('');
 }
 
-// Each homepage shortcut lands directly on the matching project
+// The index and homepage shortcuts share the gallery's permanent fragment IDs
 function renderProjectArchive(rootHref) {
-  return `<div class="project-features" id="projects">${projects.map((project, index) => `
+  return `<nav class="project-jumps" aria-label="Project index">${projects.map(project => `
+    <a href="#${escapeHtml(project.slug)}" data-project="${escapeHtml(project.slug)}">${projectIcon(project, 16)}${escapeHtml(project.title)}</a>`).join('')}
+  </nav>
+  <div class="project-features" id="projects">${projects.map((project, index) => `
     <article class="project" id="${escapeHtml(project.slug)}" data-project="${escapeHtml(project.slug)}">
       ${renderProjectCopy(project, index)}
       ${renderProjectPreview(project, rootHref)}

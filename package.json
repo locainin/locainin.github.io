@@ -16,6 +16,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "render:l2solver": "python3 scripts/l2solver/render.py && bun run encode:animations l2solver",
     "render:stego": "python3 scripts/stego/render.py && bun run encode:animations inplainsight",
     "render:proton": "python3 scripts/proton/render.py && bun run encode:animations protoninformer",
     "encode:animations": "node scripts/media/encode-animations.mjs",
